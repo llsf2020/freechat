@@ -141,8 +141,10 @@ jobs:
       - name: Unit tests and type check
         working-directory: forks/element-web/apps/web
         run: |
-          pnpm exec vitest run src/freechat
-          ../../node_modules/.bin/tsc --noEmit -p tsconfig.json
+          failed=0
+          pnpm exec vitest run src/freechat || failed=1
+          ../../node_modules/.bin/tsc --noEmit -p tsconfig.json || failed=1
+          exit $failed
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

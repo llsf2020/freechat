@@ -1,4 +1,4 @@
-From 3a7fc9dc02439b07b21e5c45a47a7eb941828d4b Mon Sep 17 00:00:00 2001
+From b399a11ee425ca4b739685a62d1ae6583ea5c587 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 00:00:00 +0000
 Subject: [PATCH 16/16] FreeChat: server admins invite people to register from
@@ -38,7 +38,7 @@ index 3c5f40f..d420164 100644
                  onPasswordChanged={onPasswordChanged}
 diff --git a/apps/web/src/freechat/InviteSettings.test.tsx b/apps/web/src/freechat/InviteSettings.test.tsx
 new file mode 100644
-index 0000000..eb89d5f
+index 0000000..5d0e471
 --- /dev/null
 +++ b/apps/web/src/freechat/InviteSettings.test.tsx
 @@ -0,0 +1,73 @@
@@ -53,7 +53,7 @@ index 0000000..eb89d5f
 +
 +import React from "react";
 +import { afterEach, describe, expect, it, vi } from "vitest";
-+import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { cleanup, fireEvent, render, screen, waitFor } from "test-utils-rtl";
 +import { type MatrixClient } from "matrix-js-sdk/src/matrix";
 +
 +import MatrixClientContext from "../contexts/MatrixClientContext";
