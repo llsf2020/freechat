@@ -26,9 +26,9 @@ concurrency:
 
 env:
   CARGO_INCREMENTAL: "0"
-  NTFY_VERSION: 2.38.2
-  # sha256 of ntfy_2.38.2_linux_amd64.tar.gz, from the release's checksums.txt
-  NTFY_SHA256: 2040946f6e1103420e72a79a7048c841fb73cd51c17d45232e0c8f6ac7f0d531
+  NTFY_VERSION: 2.38.4
+  # sha256 of ntfy_2.38.4_linux_amd64.tar.gz, from the release's checksums.txt
+  NTFY_SHA256: 067d17fda524519d44ed7b416739ee0e91ee6e6f35f1f403d66d0f9b42947ebe
 
 jobs:
   server:
