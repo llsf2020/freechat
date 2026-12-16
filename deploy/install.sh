@@ -445,6 +445,8 @@ save_unredacted_events = false
 
 # No online status tracking; no public room directory; minimal logs.
 allow_local_presence = false
+allow_incoming_presence = false
+allow_outgoing_presence = false
 allow_public_room_directory_without_auth = false
 log = "warn"
 log_colors = false

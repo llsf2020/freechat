@@ -65,6 +65,9 @@ jobs:
           path: forks/tuwunel/target/debug/tuwunel
           retention-days: 1
 
+      - name: The installer's configuration starts the server
+        run: dev/check-install-config.sh
+
       - name: Get ntfy for the push test
         run: |
           curl -fsSL -o ntfy.tar.gz "https://github.com/binwiederhier/ntfy/releases/download/v${NTFY_VERSION}/ntfy_${NTFY_VERSION}_linux_amd64.tar.gz"
