@@ -1,4 +1,4 @@
-From d3ef6847d57071ab44dfe83c554c15f05100b55f Mon Sep 17 00:00:00 2001
+From 1d4c35290d036ca73661ca645e9e7b8eab35a886 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 02/23] FreeChat: admin-only auto-delete, burn after reading,
@@ -50,7 +50,7 @@ Subject: [PATCH 02/23] FreeChat: admin-only auto-delete, burn after reading,
  create mode 100644 libraries/matrixui/src/main/kotlin/io/element/android/libraries/matrix/ui/freechat/DisappearingLabels.kt
 
 diff --git a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
-index 4e927739c9..069bf9cde0 100644
+index 30df42ccce..7ff06be521 100644
 --- a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 +++ b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 @@ -33,7 +33,7 @@ import io.element.android.features.messages.impl.crypto.sendfailure.resolve.Reso
@@ -70,7 +70,7 @@ index 4e927739c9..069bf9cde0 100644
  import io.element.android.libraries.matrix.api.room.JoinedRoom
  import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsState
  import io.element.android.libraries.matrix.api.room.roomMembers
-@@ -82,14 +81,12 @@ import kotlinx.collections.immutable.toImmutableList
+@@ -84,14 +83,12 @@ import kotlinx.collections.immutable.toImmutableList
  import kotlinx.collections.immutable.toImmutableSet
  import kotlinx.coroutines.CoroutineScope
  import kotlinx.coroutines.delay
@@ -85,7 +85,7 @@ index 4e927739c9..069bf9cde0 100644
  import kotlinx.coroutines.launch
  import kotlinx.coroutines.withContext
  import timber.log.Timber
-@@ -376,12 +373,9 @@ class TimelinePresenter(
+@@ -386,12 +383,9 @@ class TimelinePresenter(
          }
  
          LaunchedEffect(Unit) {
@@ -139,10 +139,10 @@ index b323f69196..18745e3388 100644
      return items.mapNotNull { item ->
          when (item) {
 diff --git a/features/messages/impl/src/test/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenterTest.kt b/features/messages/impl/src/test/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenterTest.kt
-index 118e7d88c3..61d4183fb8 100644
+index 88ab160c99..a4e1783147 100644
 --- a/features/messages/impl/src/test/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenterTest.kt
 +++ b/features/messages/impl/src/test/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenterTest.kt
-@@ -886,7 +886,8 @@ class TimelinePresenterTest {
+@@ -912,7 +912,8 @@ class TimelinePresenterTest {
      }
  
      @Test
@@ -152,7 +152,7 @@ index 118e7d88c3..61d4183fb8 100644
          val timeline = FakeTimeline(
              timelineItems = flowOf(
                  (0 until 3).map { index ->
-@@ -899,10 +900,8 @@ class TimelinePresenterTest {
+@@ -925,10 +926,8 @@ class TimelinePresenterTest {
          )
          val presenter = createTimelinePresenter(timeline = timeline)
          presenter.test {
@@ -165,7 +165,7 @@ index 118e7d88c3..61d4183fb8 100644
              cancelAndIgnoreRemainingEvents()
          }
      }
-@@ -1018,7 +1017,8 @@ class TimelinePresenterTest {
+@@ -1044,7 +1043,8 @@ class TimelinePresenterTest {
          )
          presenter.test {
              assertThat(redactedVoiceMessageManager.invocations.size).isEqualTo(0)
@@ -498,7 +498,7 @@ index 0000000000..56f19d2474
 +        GlobalReadBurnSection(state)
 +    }
 diff --git a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
-index 93d6d25cbd..6f32c30f29 100644
+index 03f81f6d23..1789063df0 100644
 --- a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
 +++ b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
 @@ -20,6 +20,8 @@ import dev.zacsweers.metro.AssistedInject
@@ -518,7 +518,7 @@ index 93d6d25cbd..6f32c30f29 100644
  ) : Node(buildContext, plugins = plugins) {
      interface Callback : PreferencesAccountCallback, Plugin {
          fun navigateToAddAccount()
-@@ -90,7 +93,8 @@ class PreferencesRootNode(
+@@ -92,7 +95,8 @@ class PreferencesRootNode(
              onOpenNotificationSettings = callback::navigateToNotificationSettings,
              onEditProfileClick = callback::navigateToUserProfile,
              onSignOutClick = callback::startSignOutFlow,
@@ -529,10 +529,10 @@ index 93d6d25cbd..6f32c30f29 100644
      }
  }
 diff --git a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootView.kt b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootView.kt
-index 5481ac8b66..6071488b11 100644
+index bbae309fbc..8ad061cae8 100644
 --- a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootView.kt
 +++ b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootView.kt
-@@ -81,6 +81,7 @@ fun PreferencesRootView(
+@@ -82,6 +82,7 @@ fun PreferencesRootView(
      onSignOutClick: () -> Unit,
      onDeactivateClick: () -> Unit,
      modifier: Modifier = Modifier,
@@ -540,7 +540,7 @@ index 5481ac8b66..6071488b11 100644
  ) {
      val snackbarHostState = rememberSnackbarHostState(snackbarMessage = state.snackbarMessage)
  
-@@ -135,6 +136,7 @@ fun PreferencesRootView(
+@@ -137,6 +138,7 @@ fun PreferencesRootView(
                  onOpenMediaSettings = onOpenMediaSettings,
                  onOpenLocationSettings = onOpenLocationSettings,
              )

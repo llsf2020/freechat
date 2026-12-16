@@ -1,4 +1,4 @@
-From 896c60931ae595324bacedb6562a868b0f3bdbbe Mon Sep 17 00:00:00 2001
+From 159d84b940d3cd379ea09e77476171b3950e9c9b Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 00:00:00 +0000
 Subject: [PATCH 16/16] FreeChat: build against the 26.11.17 Rust SDK and
@@ -13,10 +13,10 @@ signs out through logoutAllAccounts, which also logs out on the server.
  2 files changed, 2 insertions(+), 2 deletions(-)
 
 diff --git a/ElementX/Sources/Application/AppCoordinator.swift b/ElementX/Sources/Application/AppCoordinator.swift
-index c6c381eaa..60ce693e5 100644
+index db5a5680c..fe67c4825 100644
 --- a/ElementX/Sources/Application/AppCoordinator.swift
 +++ b/ElementX/Sources/Application/AppCoordinator.swift
-@@ -909,7 +909,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
+@@ -916,7 +916,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
             Date.now.timeIntervalSince(backgroundedAt) >= TimeInterval(FreeChatStrictMode.settings.idleMinutes * 60) {
              MXLog.info("FreeChat: strict session idle in the background, signing out")
              freechatBackgroundedAt = nil
@@ -26,7 +26,7 @@ index c6c381eaa..60ce693e5 100644
          }
          freechatBackgroundedAt = nil
 diff --git a/ElementX/Sources/Services/Room/JoinedRoomProxy.swift b/ElementX/Sources/Services/Room/JoinedRoomProxy.swift
-index 9fe2d4a64..4c3f2f32b 100644
+index a6a614021..ef11d532b 100644
 --- a/ElementX/Sources/Services/Room/JoinedRoomProxy.swift
 +++ b/ElementX/Sources/Services/Room/JoinedRoomProxy.swift
 @@ -451,7 +451,7 @@ class JoinedRoomProxy: JoinedRoomProxyProtocol {

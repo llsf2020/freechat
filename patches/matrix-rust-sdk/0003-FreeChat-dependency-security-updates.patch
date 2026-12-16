@@ -1,18 +1,31 @@
-From 82d46bd960bca1e8950fa97ed690549f0cab6184 Mon Sep 17 00:00:00 2001
+From 8a57304d0be2edfcf399ee81afcbcc7f3cfb4c34 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 00:00:00 +0000
 Subject: [PATCH 3/3] FreeChat: dependency security updates
 
-rustix 1.1.6 (RUSTSEC-2026-0486), quinn-udp 0.5.16 (RUSTSEC-2026-0538) and url 2.5.9 (RUSTSEC-2026-0592).
+rustix 1.1.6 (RUSTSEC-2026-0486), quinn-udp 0.5.16 (RUSTSEC-2026-0538), url 2.5.9 (RUSTSEC-2026-0592),
+serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and curve25519-dalek 5.1.0 (RUSTSEC-2026-0620).
 ---
- Cargo.lock | 34 +++++++++++++++++-----------------
- 1 file changed, 17 insertions(+), 17 deletions(-)
+ Cargo.lock | 30 +++++++++++++++---------------
+ 1 file changed, 15 insertions(+), 15 deletions(-)
 
 diff --git a/Cargo.lock b/Cargo.lock
-index 902f204b2..aa3ba9508 100644
+index 9cf2b0eb8..3b66cfcf7 100644
 --- a/Cargo.lock
 +++ b/Cargo.lock
-@@ -1678,7 +1678,7 @@ dependencies = [
+@@ -1311,9 +1311,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "curve25519-dalek"
+-version = "5.0.0"
++version = "5.1.0"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "b5eed333089e2e1c1ac8c6c0398e5e2497b4c9926ca6d0365ed1e099afa5bc23"
++checksum = "94c1aa5a9b7626ed65ac0cf5ea9d4f1547af89017fbac20bd4de40022fff516f"
+ dependencies = [
+  "cfg-if",
+  "cpufeatures 0.3.1",
+@@ -1666,7 +1666,7 @@ dependencies = [
   "libc",
   "option-ext",
   "redox_users",
@@ -21,7 +34,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -1785,7 +1785,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
+@@ -1773,7 +1773,7 @@ source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "39cab71617ae0d63f51a36d69f866391735b51691dbda63cf6f96d042b63efeb"
  dependencies = [
   "libc",
@@ -30,19 +43,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -2185,9 +2185,9 @@ checksum = "77ce24cb58228fbb8aa041425bb1050850ac19177686ea6e0f41a70416f56fdb"
- 
- [[package]]
- name = "form_urlencoded"
--version = "1.2.2"
-+version = "1.2.3"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "cb4cb245038516f5f85277875cdaa4f7d2c9a0fa0468de06ed190163b1581fcf"
-+checksum = "afa489199eaffb1211795df1c6236ce1ad0d41a6fa45250add73e3b02420f06e"
- dependencies = [
-  "percent-encoding",
- ]
-@@ -3111,7 +3111,7 @@ checksum = "3640c1c38b8e4e43584d8df18be5fc6b0aa314ce6ebf51b53313d4306cca8e46"
+@@ -3033,7 +3033,7 @@ checksum = "3640c1c38b8e4e43584d8df18be5fc6b0aa314ce6ebf51b53313d4306cca8e46"
  dependencies = [
   "hermit-abi",
   "libc",
@@ -51,7 +52,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -4351,7 +4351,7 @@ version = "0.50.3"
+@@ -4306,7 +4306,7 @@ version = "0.50.3"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "7957b9740744892f114936ab4a57b3f487491bbeafaf8083688b16841a4240e5"
  dependencies = [
@@ -60,7 +61,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -5044,16 +5044,16 @@ dependencies = [
+@@ -5009,16 +5009,16 @@ dependencies = [
  
  [[package]]
  name = "quinn-udp"
@@ -80,17 +81,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -5703,15 +5703,15 @@ dependencies = [
- 
- [[package]]
- name = "rustix"
--version = "1.1.4"
-+version = "1.1.6"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "b6fe4565b9518b83ef4f91bb47ce29620ca828bd32cb7e408f0062e9930ba190"
-+checksum = "e5e76742e5294153d4dde1207dbec5bdd81eef6fabdc0d2118babadabfd858aa"
- dependencies = [
-  "bitflags 2.13.2",
+@@ -5685,7 +5685,7 @@ dependencies = [
   "errno",
   "libc",
   "linux-raw-sys",
@@ -99,7 +90,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -5769,7 +5769,7 @@ dependencies = [
+@@ -5743,7 +5743,7 @@ dependencies = [
   "security-framework",
   "security-framework-sys",
   "webpki-root-certs",
@@ -108,7 +99,19 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -6665,7 +6665,7 @@ dependencies = [
+@@ -6059,9 +6059,9 @@ dependencies = [
+ 
+ [[package]]
+ name = "serde_json"
+-version = "1.0.154"
++version = "1.0.157"
+ source = "registry+https://github.com/rust-lang/crates.io-index"
+-checksum = "e7e9cc8b1b85264074fbcc02a88680c4096b1e47df8f739dceb03bf482f04bd6"
++checksum = "debc07d7854b58dfc9e9b75c1ed833dbc8fa7e5a1458fc0c7e33d217567eb9cc"
+ dependencies = [
+  "itoa",
+  "memchr",
+@@ -6649,7 +6649,7 @@ dependencies = [
   "getrandom 0.4.3",
   "once_cell",
   "rustix",
@@ -117,19 +120,7 @@ index 902f204b2..aa3ba9508 100644
  ]
  
  [[package]]
-@@ -7475,9 +7475,9 @@ checksum = "e497bb1f828cc9fb236722c2eaa100dcf201563f38f4da6252357a59037adf31"
- 
- [[package]]
- name = "url"
--version = "2.5.8"
-+version = "2.5.9"
- source = "registry+https://github.com/rust-lang/crates.io-index"
--checksum = "ff67a8a4397373c3ef660812acab3268222035010ab8680ec4215f38ba3d0eed"
-+checksum = "f00cd2407bb42c0ef17be88d4cf020f5cceffd121665bac9b8b9493a369b3b1a"
- dependencies = [
-  "form_urlencoded",
-  "idna",
-@@ -7952,7 +7952,7 @@ version = "0.1.11"
+@@ -7927,7 +7927,7 @@ version = "0.1.11"
  source = "registry+https://github.com/rust-lang/crates.io-index"
  checksum = "c2a7b1c03c876122aa43f3020e6c3c3ee5c05081c9a00739faf7503aeba10d22"
  dependencies = [

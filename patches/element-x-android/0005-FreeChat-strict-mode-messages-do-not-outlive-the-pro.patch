@@ -1,4 +1,4 @@
-From 5747d76d573956e8545badda9d652472d3e8fca8 Mon Sep 17 00:00:00 2001
+From 0b480a2fdd18948b5792ff856f2d4d4def434702 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 05/23] FreeChat: strict mode; messages do not outlive the
@@ -19,7 +19,7 @@ event and media caches are dropped whenever a session's client is created.
  .../impl/root/PreferencesRootNode.kt          |  13 +-
  .../matrix/api/freechat/StrictMode.kt         |  48 +++++++
  .../matrix/impl/RustMatrixClientFactory.kt    |  15 ++
- .../auth/RustMatrixAuthenticationService.kt   |  21 ++-
+ .../auth/RustMatrixAuthenticationService.kt   |  20 ++-
  .../matrix/impl/paths/SessionPathsFactory.kt  |  23 ++-
  .../RustMatrixAuthenticationServiceTest.kt    |   2 +
  .../test/freechat/FakeStrictModeStore.kt      |  22 +++
@@ -30,7 +30,7 @@ event and media caches are dropped whenever a session's client is created.
  .../res/values-zh-rTW/freechat_strings.xml    |   9 ++
  .../main/res/values-zh/freechat_strings.xml   |   9 ++
  .../src/main/res/values/freechat_strings.xml  |   9 ++
- 20 files changed, 815 insertions(+), 38 deletions(-)
+ 20 files changed, 815 insertions(+), 37 deletions(-)
  create mode 100644 appnav/src/main/kotlin/io/element/android/appnav/freechat/StrictSessionGuard.kt
  create mode 100644 appnav/src/test/kotlin/io/element/android/appnav/freechat/StrictSessionGuardTest.kt
  create mode 100644 features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/freechat/StrictModePresenter.kt
@@ -61,7 +61,7 @@ index 944930b052..59e90a5146 100644
      testImplementation(projects.services.analytics.test)
  }
 diff --git a/appnav/src/main/kotlin/io/element/android/appnav/LoggedInFlowNode.kt b/appnav/src/main/kotlin/io/element/android/appnav/LoggedInFlowNode.kt
-index 5485306f21..675896e600 100644
+index 1a5afdbbc1..b569f531a5 100644
 --- a/appnav/src/main/kotlin/io/element/android/appnav/LoggedInFlowNode.kt
 +++ b/appnav/src/main/kotlin/io/element/android/appnav/LoggedInFlowNode.kt
 @@ -40,6 +40,7 @@ import com.bumble.appyx.navmodel.backstack.operation.singleTop
@@ -74,7 +74,7 @@ index 5485306f21..675896e600 100644
  import io.element.android.appnav.loggedin.SendQueues
 @@ -161,6 +162,7 @@ class LoggedInFlowNode(
      private val locationService: LocationService,
-     private val loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
+     loggedInEventProcessorFactory: LoggedInEventProcessor.Factory,
      private val screenshotPolicy: ScreenshotPolicy, // FreeChat
 +    private val strictSessionGuard: StrictSessionGuard, // FreeChat
  ) : BaseFlowNode<LoggedInFlowNode.NavTarget>(
@@ -497,7 +497,7 @@ index 0000000000..c36139b658
 +        StrictModeSection(state, onSignOut = {})
 +    }
 diff --git a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
-index 6f32c30f29..901579c32a 100644
+index 1789063df0..ff467c8448 100644
 --- a/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
 +++ b/features/preferences/impl/src/main/kotlin/io/element/android/features/preferences/impl/root/PreferencesRootNode.kt
 @@ -22,6 +22,8 @@ import io.element.android.compound.theme.ElementTheme
@@ -517,7 +517,7 @@ index 6f32c30f29..901579c32a 100644
  ) : Node(buildContext, plugins = plugins) {
      interface Callback : PreferencesAccountCallback, Plugin {
          fun navigateToAddAccount()
-@@ -68,6 +71,8 @@ class PreferencesRootNode(
+@@ -69,6 +72,8 @@ class PreferencesRootNode(
      @Composable
      override fun View(modifier: Modifier) {
          val state = presenter.present()
@@ -526,7 +526,7 @@ index 6f32c30f29..901579c32a 100644
          val activity = requireNotNull(LocalActivity.current)
          val isDark = ElementTheme.isLightTheme.not()
  
-@@ -92,9 +97,13 @@ class PreferencesRootNode(
+@@ -94,9 +99,13 @@ class PreferencesRootNode(
              onManageAccountClick = { onManageAccountClick(activity, it, isDark) },
              onOpenNotificationSettings = callback::navigateToNotificationSettings,
              onEditProfileClick = callback::navigateToUserProfile,
@@ -597,10 +597,10 @@ index 0000000000..ffe5854f52
 +    suspend fun set(settings: StrictModeSettings)
 +}
 diff --git a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClientFactory.kt b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClientFactory.kt
-index e86e51cc64..39eba1f625 100644
+index f548f30018..b1fc1285be 100644
 --- a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClientFactory.kt
 +++ b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClientFactory.kt
-@@ -91,6 +91,8 @@ class RustMatrixClientFactory(
+@@ -90,6 +90,8 @@ class RustMatrixClientFactory(
              indexDirectory.deleteRecursively()
          }
  
@@ -609,7 +609,7 @@ index e86e51cc64..39eba1f625 100644
          // Use a dedicated delegate for this client, so that an auth error only affects this session
          val sessionDelegate = createSessionDelegate()
          val client = getBaseClientBuilder(
-@@ -229,6 +231,19 @@ class RustMatrixClientFactory(
+@@ -216,6 +218,19 @@ class RustMatrixClientFactory(
      }
  }
  
@@ -630,23 +630,23 @@ index e86e51cc64..39eba1f625 100644
   * Directory holding the local message search index, under the session's file directory.
   * Not the cache directory: the index is not disposable, and a cache wipe should not destroy it.
 diff --git a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationService.kt b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationService.kt
-index ad1010b27e..aea9a44dcb 100644
+index c077aa20ab..83424d9388 100644
 --- a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationService.kt
 +++ b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationService.kt
-@@ -31,6 +31,9 @@ import io.element.android.libraries.matrix.api.auth.qrlogin.MatrixQrCodeLoginDat
- import io.element.android.libraries.matrix.api.auth.qrlogin.QrCodeLoginStep
+@@ -32,6 +32,9 @@ import io.element.android.libraries.matrix.api.auth.qrlogin.QrCodeLoginStep
  import io.element.android.libraries.matrix.api.core.SessionId
  import io.element.android.libraries.matrix.api.core.UserId
+ import io.element.android.libraries.matrix.api.network.HttpClient
 +import io.element.android.libraries.matrix.api.freechat.StrictMode
 +import io.element.android.libraries.matrix.api.freechat.StrictModeSettings
 +import io.element.android.libraries.matrix.api.freechat.StrictModeStore
  import io.element.android.libraries.matrix.api.paths.SessionPaths
+ import io.element.android.libraries.matrix.api.paths.UnusedSessionPathsCleaner
  import io.element.android.libraries.matrix.api.verification.SessionVerifiedStatus
- import io.element.android.libraries.matrix.impl.ClientBuilderSlidingSync
-@@ -75,7 +78,16 @@ class RustMatrixAuthenticationService(
-     private val enterpriseService: EnterpriseService,
-     private val featureFlagService: FeatureFlagService,
+@@ -79,7 +82,16 @@ class RustMatrixAuthenticationService(
      private val clientEnterpriseHook: ClientEnterpriseHook,
+     private val unusedSessionPathsCleaner: UnusedSessionPathsCleaner,
+     private val httpClientFactory: HttpClient.Factory,
 +    private val strictModeStore: StrictModeStore, // FreeChat
  ) : MatrixAuthenticationService {
 +    init {
@@ -660,21 +660,19 @@ index ad1010b27e..aea9a44dcb 100644
      // Any existing Element Classic session that we want to try to import secrets from during login.
      private var elementClassicSession: ElementClassicSession? = null
  
-@@ -93,9 +105,11 @@ class RustMatrixAuthenticationService(
-         newMatrixClientObservers.add(lambda)
-     }
- 
--    private fun rotateSessionPath(): SessionPaths {
-+    private suspend fun rotateSessionPath(): SessionPaths {
-         sessionPaths?.deleteRecursively()
+@@ -106,7 +118,10 @@ class RustMatrixAuthenticationService(
+     private suspend fun rotateSessionPath(): SessionPaths {
+         discardPendingSession()
+         unusedSessionPathsCleaner.clean()
 -        return sessionPathsFactory.create()
++        // FreeChat: whether this login creates a strict-mode session
 +        val strict = strictModeStore.get().takeIf { it.enabled }
 +        strictLogin = strict
 +        return sessionPathsFactory.create(strict = strict != null)
              .also { sessionPaths = it }
      }
  
-@@ -158,7 +172,8 @@ class RustMatrixAuthenticationService(
+@@ -186,7 +201,8 @@ class RustMatrixAuthenticationService(
                      username = username,
                      password = password,
                      initialDeviceName = "Element X Android",
@@ -685,21 +683,21 @@ index ad1010b27e..aea9a44dcb 100644
                  // Ensure that the user is not already logged in with the same account
                  ensureNotAlreadyLoggedIn(client)
 diff --git a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/paths/SessionPathsFactory.kt b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/paths/SessionPathsFactory.kt
-index 8ccb0d8681..6fa8ea95a1 100644
+index 6adda91e4a..a2d4b1dee2 100644
 --- a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/paths/SessionPathsFactory.kt
 +++ b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/paths/SessionPathsFactory.kt
-@@ -11,6 +11,7 @@ package io.element.android.libraries.matrix.impl.paths
- import dev.zacsweers.metro.Inject
+@@ -13,6 +13,7 @@ import dev.zacsweers.metro.Inject
+ import dev.zacsweers.metro.SingleIn
  import io.element.android.libraries.di.SessionsCacheDirectory
  import io.element.android.libraries.di.SessionsFilesDirectory
 +import io.element.android.libraries.matrix.api.freechat.StrictMode
  import io.element.android.libraries.matrix.api.paths.SessionPaths
  import java.io.File
  import java.util.UUID
-@@ -20,11 +21,29 @@ class SessionPathsFactory(
-     @SessionsFilesDirectory private val sessionsFilesDirectory: File,
-     @SessionsCacheDirectory private val sessionsCacheDirectory: File,
- ) {
+@@ -32,8 +33,9 @@ class SessionPathsFactory(
+      */
+     val pendingPaths: Set<SessionPaths> get() = _pendingPaths.toSet()
+ 
 -    fun create(): SessionPaths {
 -        val subPath = UUID.randomUUID().toString()
 +    /** @param strict FreeChat: a strict-mode session, whose directories are deleted on the next start. */
@@ -708,7 +706,9 @@ index 8ccb0d8681..6fa8ea95a1 100644
          return SessionPaths(
              fileDirectory = File(sessionsFilesDirectory, subPath),
              cacheDirectory = File(sessionsCacheDirectory, subPath),
-         )
+@@ -55,4 +57,21 @@ class SessionPathsFactory(
+         sessionPaths.deleteRecursively()
+         release(sessionPaths)
      }
 +
 +    /**
@@ -729,18 +729,18 @@ index 8ccb0d8681..6fa8ea95a1 100644
 +    }
  }
 diff --git a/libraries/matrix/impl/src/test/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationServiceTest.kt b/libraries/matrix/impl/src/test/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationServiceTest.kt
-index 95047ea452..5c05c65b96 100644
+index 825e328ce9..d00894d8a6 100644
 --- a/libraries/matrix/impl/src/test/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationServiceTest.kt
 +++ b/libraries/matrix/impl/src/test/kotlin/io/element/android/libraries/matrix/impl/auth/RustMatrixAuthenticationServiceTest.kt
-@@ -33,6 +33,7 @@ import io.element.android.libraries.matrix.test.A_HOMESERVER_URL
- import io.element.android.libraries.matrix.test.A_USER_ID
- import io.element.android.libraries.matrix.test.auth.FakeOAuthRedirectUrlProvider
+@@ -38,6 +38,7 @@ import io.element.android.libraries.matrix.test.auth.FakeOAuthRedirectUrlProvide
  import io.element.android.libraries.matrix.test.core.aBuildMeta
+ import io.element.android.libraries.matrix.test.network.FakeHttpClientFactory
+ import io.element.android.libraries.matrix.test.paths.FakeUnusedSessionPathsCleaner
 +import io.element.android.libraries.matrix.test.freechat.FakeStrictModeStore
  import io.element.android.libraries.sessionstorage.api.SessionStore
  import io.element.android.libraries.sessionstorage.test.InMemorySessionStore
  import io.element.android.libraries.workmanager.test.FakeWorkManagerScheduler
-@@ -309,6 +310,7 @@ class RustMatrixAuthenticationServiceTest {
+@@ -454,6 +455,7 @@ class RustMatrixAuthenticationServiceTest {
          )
          return RustMatrixAuthenticationService(
              sessionPathsFactory = sessionPathsFactory,
