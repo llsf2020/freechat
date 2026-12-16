@@ -86,7 +86,13 @@ jobs:
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
           mkdir -p rust-sdk
-          dev/build-rust-sdk.sh android rust-sdk/matrix-rust-sdk.aar
+          # Maven Central sometimes refuses GitHub's shared addresses for a while (429). A retry is cheap:
+          # what Cargo already built is kept.
+          for try in 1 2 3 4; do
+            dev/build-rust-sdk.sh android rust-sdk/matrix-rust-sdk.aar && exit 0
+            [ "$try" = 4 ] || { echo "::warning::SDK build failed (try $try), trying again in 3 minutes"; sleep 180; }
+          done
+          exit 1
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
         if: steps.cache.outputs.cache-hit != 'true'
