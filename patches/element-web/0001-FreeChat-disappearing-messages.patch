@@ -1,7 +1,7 @@
-From 6aa7fac78f0ae10a3dc3ff10d30a6e98dd94a117 Mon Sep 17 00:00:00 2001
+From 081830fc38070f02cbda59ed3ea1ed8cc9a293ba Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 01/15] FreeChat: disappearing messages
+Subject: [PATCH 01/16] FreeChat: disappearing messages
 
 - Room setting (Security & Privacy) to pick a TTL via the
   com.freechat.disappearing state event
@@ -34,7 +34,7 @@ small hooks.
  create mode 100644 apps/web/src/freechat/mediaHint.ts
 
 diff --git a/apps/web/src/MatrixClientPeg.ts b/apps/web/src/MatrixClientPeg.ts
-index e514df2fc3..d74d5cc311 100644
+index e514df2..d74d5cc 100644
 --- a/apps/web/src/MatrixClientPeg.ts
 +++ b/apps/web/src/MatrixClientPeg.ts
 @@ -28,6 +28,7 @@ import SdkConfig from "./SdkConfig";
@@ -54,7 +54,7 @@ index e514df2fc3..d74d5cc311 100644
          return opts;
      }
 diff --git a/apps/web/src/TextForEvent.tsx b/apps/web/src/TextForEvent.tsx
-index 63896bb7de..706c1f91df 100644
+index 63896bb..706c1f9 100644
 --- a/apps/web/src/TextForEvent.tsx
 +++ b/apps/web/src/TextForEvent.tsx
 @@ -41,6 +41,7 @@ import { getSenderName } from "./utils/event/getSenderName";
@@ -76,7 +76,7 @@ index 63896bb7de..706c1f91df 100644
  for (const evType of ElementCallEventType.names) {
      stateHandlers[evType] = textForCallEvent;
 diff --git a/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
-index 0c6f6a03a7..47fdc70fb7 100644
+index 0c6f6a0..47fdc70 100644
 --- a/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
 +++ b/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
 @@ -43,6 +43,7 @@ import SdkConfig from "../../../../../SdkConfig";
@@ -96,7 +96,7 @@ index 0c6f6a03a7..47fdc70fb7 100644
                  </Form.Root>
              </SettingsTab>
 diff --git a/apps/web/src/events/EventTileFactory.tsx b/apps/web/src/events/EventTileFactory.tsx
-index e2ee26a12d..c34490300a 100644
+index e2ee26a..c344903 100644
 --- a/apps/web/src/events/EventTileFactory.tsx
 +++ b/apps/web/src/events/EventTileFactory.tsx
 @@ -58,6 +58,7 @@ import { ViewSourceEventViewModel } from "../viewmodels/room/timeline/event-tile
@@ -127,7 +127,7 @@ index e2ee26a12d..c34490300a 100644
  /**
 diff --git a/apps/web/src/freechat/DisappearingMessagesSettings.tsx b/apps/web/src/freechat/DisappearingMessagesSettings.tsx
 new file mode 100644
-index 0000000000..4491f37386
+index 0000000..4491f37
 --- /dev/null
 +++ b/apps/web/src/freechat/DisappearingMessagesSettings.tsx
 @@ -0,0 +1,71 @@
@@ -204,7 +204,7 @@ index 0000000000..4491f37386
 +}
 diff --git a/apps/web/src/freechat/disappearing.test.ts b/apps/web/src/freechat/disappearing.test.ts
 new file mode 100644
-index 0000000000..d6b77d775f
+index 0000000..d6b77d7
 --- /dev/null
 +++ b/apps/web/src/freechat/disappearing.test.ts
 @@ -0,0 +1,85 @@
@@ -295,7 +295,7 @@ index 0000000000..d6b77d775f
 +});
 diff --git a/apps/web/src/freechat/disappearing.ts b/apps/web/src/freechat/disappearing.ts
 new file mode 100644
-index 0000000000..f2d924bedc
+index 0000000..f2d924b
 --- /dev/null
 +++ b/apps/web/src/freechat/disappearing.ts
 @@ -0,0 +1,72 @@
@@ -373,7 +373,7 @@ index 0000000000..f2d924bedc
 +}
 diff --git a/apps/web/src/freechat/i18n.ts b/apps/web/src/freechat/i18n.ts
 new file mode 100644
-index 0000000000..dc4eabf929
+index 0000000..dc4eabf
 --- /dev/null
 +++ b/apps/web/src/freechat/i18n.ts
 @@ -0,0 +1,86 @@
@@ -465,7 +465,7 @@ index 0000000000..dc4eabf929
 +}
 diff --git a/apps/web/src/freechat/mediaHint.test.ts b/apps/web/src/freechat/mediaHint.test.ts
 new file mode 100644
-index 0000000000..43edb79566
+index 0000000..43edb79
 --- /dev/null
 +++ b/apps/web/src/freechat/mediaHint.test.ts
 @@ -0,0 +1,78 @@
@@ -549,7 +549,7 @@ index 0000000000..43edb79566
 +});
 diff --git a/apps/web/src/freechat/mediaHint.ts b/apps/web/src/freechat/mediaHint.ts
 new file mode 100644
-index 0000000000..22b416e002
+index 0000000..22b416e
 --- /dev/null
 +++ b/apps/web/src/freechat/mediaHint.ts
 @@ -0,0 +1,65 @@
@@ -619,7 +619,7 @@ index 0000000000..22b416e002
 +    };
 +}
 diff --git a/apps/web/src/shouldHideEvent.ts b/apps/web/src/shouldHideEvent.ts
-index 64a0e1f0f9..c892ed835c 100644
+index 64a0e1f..c892ed8 100644
 --- a/apps/web/src/shouldHideEvent.ts
 +++ b/apps/web/src/shouldHideEvent.ts
 @@ -12,6 +12,7 @@ import { KnownMembership } from "matrix-js-sdk/src/types";

@@ -141,7 +141,8 @@ jobs:
 
       - name: Package the AAR
         run: |
-          mkdir -p rust-sdk
+          mkdir -p rust-sdk ~/.gradle/init.d
+          cp dev/maven-mirror.init.gradle ~/.gradle/init.d/
           dev/build-rust-sdk.sh android-aar rust-sdk/matrix-rust-sdk.aar
           libs=$(unzip -l rust-sdk/matrix-rust-sdk.aar | grep -c 'jni/.*/libmatrix_sdk_ffi.so$' || true)
           [ "$libs" = 4 ] || { echo "the AAR has $libs native libraries, not 4"; exit 1; }
@@ -199,7 +200,7 @@ jobs:
           path: forks/element-x-android/libraries/rustsdk
 
       - name: Release APKs
-        run: dev/build-android.sh :app:assembleFdroidRelease --stacktrace --no-configuration-cache
+        run: dev/build-android.sh :app:assembleFdroidRelease --stacktrace --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false
 
       - name: Sign
         id: sign

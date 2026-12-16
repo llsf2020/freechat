@@ -1,4 +1,4 @@
-From 75e4a53897ec617b2ab2e741229fcc0c4d6e56c4 Mon Sep 17 00:00:00 2001
+From 945caa065ac7c14ca2d469e974f45cad5d867dad Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 01/23] FreeChat: disappearing messages
@@ -44,7 +44,7 @@ Subject: [PATCH 01/23] FreeChat: disappearing messages
  create mode 100644 libraries/ui-strings/src/main/res/values/freechat_strings.xml
 
 diff --git a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
-index 27e856752e..4e927739c9 100644
+index 025db16b76..30df42ccce 100644
 --- a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 +++ b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 @@ -33,6 +33,7 @@ import io.element.android.features.messages.impl.crypto.sendfailure.resolve.Reso
@@ -63,7 +63,7 @@ index 27e856752e..4e927739c9 100644
  import io.element.android.libraries.matrix.api.room.JoinedRoom
  import io.element.android.libraries.matrix.api.room.powerlevels.permissionsAsState
  import io.element.android.libraries.matrix.api.room.roomMembers
-@@ -80,12 +82,14 @@ import kotlinx.collections.immutable.toImmutableList
+@@ -82,12 +84,14 @@ import kotlinx.collections.immutable.toImmutableList
  import kotlinx.collections.immutable.toImmutableSet
  import kotlinx.coroutines.CoroutineScope
  import kotlinx.coroutines.delay
@@ -78,7 +78,7 @@ index 27e856752e..4e927739c9 100644
  import kotlinx.coroutines.launch
  import kotlinx.coroutines.withContext
  import timber.log.Timber
-@@ -372,7 +376,12 @@ class TimelinePresenter(
+@@ -382,7 +386,12 @@ class TimelinePresenter(
          }
  
          LaunchedEffect(Unit) {
@@ -238,7 +238,7 @@ index 7f22c7e111..e759f5f08f 100644
                  leaveRoomRenderer.Render(
                      state = state.leaveRoomState,
 diff --git a/features/roomdetails/impl/src/main/kotlin/io/element/android/features/roomdetails/impl/RoomDetailsView.kt b/features/roomdetails/impl/src/main/kotlin/io/element/android/features/roomdetails/impl/RoomDetailsView.kt
-index 9a720ba044..99c687ec57 100644
+index 685d584597..fa402f723d 100644
 --- a/features/roomdetails/impl/src/main/kotlin/io/element/android/features/roomdetails/impl/RoomDetailsView.kt
 +++ b/features/roomdetails/impl/src/main/kotlin/io/element/android/features/roomdetails/impl/RoomDetailsView.kt
 @@ -122,6 +122,7 @@ fun RoomDetailsView(
@@ -814,10 +814,10 @@ index 0000000000..855b7daa2b
 +    }
 +}
 diff --git a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/room/JoinedRustRoom.kt b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/room/JoinedRustRoom.kt
-index 01cefa24f9..34fb51859c 100644
+index 0e4d2b05d2..7ea7bfdd5e 100644
 --- a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/room/JoinedRustRoom.kt
 +++ b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/room/JoinedRustRoom.kt
-@@ -78,6 +78,8 @@ import org.matrix.rustcomponents.sdk.KnockRequestsListener
+@@ -77,6 +77,8 @@ import org.matrix.rustcomponents.sdk.KnockRequestsListener
  import org.matrix.rustcomponents.sdk.LiveLocationException
  import org.matrix.rustcomponents.sdk.RoomMessageEventMessageType
  import org.matrix.rustcomponents.sdk.RoomSendQueueUpdate
@@ -826,7 +826,7 @@ index 01cefa24f9..34fb51859c 100644
  import org.matrix.rustcomponents.sdk.SendQueueListener
  import org.matrix.rustcomponents.sdk.TimelineConfiguration
  import org.matrix.rustcomponents.sdk.TimelineFilter
-@@ -92,6 +94,7 @@ import timber.log.Timber
+@@ -91,6 +93,7 @@ import timber.log.Timber
  import uniffi.matrix_sdk.RoomPowerLevelChanges
  import uniffi.matrix_sdk_ui.TimelineEventFocusThreadMode
  import uniffi.matrix_sdk_ui.TimelineReadReceiptTracking

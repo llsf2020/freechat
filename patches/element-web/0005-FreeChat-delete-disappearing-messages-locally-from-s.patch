@@ -1,7 +1,7 @@
-From 5b221e18781ea3249657accd6c8812b07552eba5 Mon Sep 17 00:00:00 2001
+From 715a55bb4bd9fbde9ad1805056c26bb4914700d6 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 05/15] FreeChat: delete disappearing messages locally from
+Subject: [PATCH 05/16] FreeChat: delete disappearing messages locally from
  server markers
 
 The server now purges expired messages without a redaction, so the client
@@ -24,7 +24,7 @@ removes its own copy:
  create mode 100644 apps/web/src/freechat/expiry.ts
 
 diff --git a/apps/web/src/MatrixClientPeg.ts b/apps/web/src/MatrixClientPeg.ts
-index d74d5cc311..86a2668301 100644
+index d74d5cc..86a2668 100644
 --- a/apps/web/src/MatrixClientPeg.ts
 +++ b/apps/web/src/MatrixClientPeg.ts
 @@ -29,6 +29,7 @@ import { setDeviceIsolationMode } from "./settings/controllers/DeviceIsolationMo
@@ -44,7 +44,7 @@ index d74d5cc311..86a2668301 100644
          return opts;
      }
 diff --git a/apps/web/src/freechat/api.ts b/apps/web/src/freechat/api.ts
-index a835685880..db7642d296 100644
+index a835685..db7642d 100644
 --- a/apps/web/src/freechat/api.ts
 +++ b/apps/web/src/freechat/api.ts
 @@ -54,3 +54,15 @@ export async function joinWithPassword(client: MatrixClient, roomId: string, pas
@@ -65,7 +65,7 @@ index a835685880..db7642d296 100644
 +}
 diff --git a/apps/web/src/freechat/expiry.test.ts b/apps/web/src/freechat/expiry.test.ts
 new file mode 100644
-index 0000000000..a2f09f17a7
+index 0000000..a2f09f1
 --- /dev/null
 +++ b/apps/web/src/freechat/expiry.test.ts
 @@ -0,0 +1,63 @@
@@ -134,7 +134,7 @@ index 0000000000..a2f09f17a7
 +});
 diff --git a/apps/web/src/freechat/expiry.ts b/apps/web/src/freechat/expiry.ts
 new file mode 100644
-index 0000000000..4e0794c712
+index 0000000..4e0794c
 --- /dev/null
 +++ b/apps/web/src/freechat/expiry.ts
 @@ -0,0 +1,157 @@
@@ -296,7 +296,7 @@ index 0000000000..4e0794c712
 +    manager.start();
 +}
 diff --git a/apps/web/src/shouldHideEvent.ts b/apps/web/src/shouldHideEvent.ts
-index 63d919102a..820d70189e 100644
+index 63d9191..820d701 100644
 --- a/apps/web/src/shouldHideEvent.ts
 +++ b/apps/web/src/shouldHideEvent.ts
 @@ -12,6 +12,8 @@ import { KnownMembership } from "matrix-js-sdk/src/types";

@@ -1,7 +1,7 @@
-From 8096674bb98e75d86acb665b19dae65e713da251 Mon Sep 17 00:00:00 2001
+From 413795288b1c4f843c46ae778b2be86d99e594f9 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 07/15] FreeChat: strict mode and memory-only logs
+Subject: [PATCH 07/16] FreeChat: strict mode and memory-only logs
 
 Strict mode (per device, opt-in): the session and crypto store stay in memory,
 closing the page signs out on the server and wipes localStorage, and hiding the
@@ -23,7 +23,7 @@ page for the chosen time signs out. Rageshake logs are no longer persisted.
  create mode 100644 apps/web/src/freechat/strictMode.ts
 
 diff --git a/apps/web/src/Lifecycle.ts b/apps/web/src/Lifecycle.ts
-index b143619317..19a8037d5d 100644
+index b143619..19a8037 100644
 --- a/apps/web/src/Lifecycle.ts
 +++ b/apps/web/src/Lifecycle.ts
 @@ -71,6 +71,13 @@ import { CallStatusListener } from "./CallStatusListener.ts";
@@ -101,7 +101,7 @@ index b143619317..19a8037d5d 100644
          try {
              await StorageAccess.idbClear("account");
 diff --git a/apps/web/src/MatrixClientPeg.test.ts b/apps/web/src/MatrixClientPeg.test.ts
-index 27c3626b58..d1d0259ced 100644
+index 27c3626..d1d0259 100644
 --- a/apps/web/src/MatrixClientPeg.test.ts
 +++ b/apps/web/src/MatrixClientPeg.test.ts
 @@ -90,7 +90,7 @@ describe("MatrixClientPeg", () => {
@@ -123,7 +123,7 @@ index 27c3626b58..d1d0259ced 100644
          });
  
 diff --git a/apps/web/src/MatrixClientPeg.ts b/apps/web/src/MatrixClientPeg.ts
-index 86a2668301..764b3a8411 100644
+index 86a2668..764b3a8 100644
 --- a/apps/web/src/MatrixClientPeg.ts
 +++ b/apps/web/src/MatrixClientPeg.ts
 @@ -30,6 +30,7 @@ import { initialiseDehydrationIfEnabled } from "./utils/device/dehydration";
@@ -164,7 +164,7 @@ index 86a2668301..764b3a8411 100644
          setDeviceIsolationMode(this.matrixClient, SettingsStore.getValue("feature_exclude_insecure_devices"));
  
 diff --git a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
-index da2beff50a..4bdbf65011 100644
+index da2beff..4bdbf65 100644
 --- a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 +++ b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 @@ -35,6 +35,7 @@ import { DiscoverySettings } from "../../discovery/DiscoverySettings";
@@ -186,7 +186,7 @@ index da2beff50a..4bdbf65011 100644
              </SettingsTab>
          );
 diff --git a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
-index 1c5d7197a9..92ff2bc0f3 100644
+index 1c5d719..92ff2bc 100644
 --- a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 +++ b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 @@ -360,6 +360,48 @@ exports[`<SecurityUserSettingsTab /> > renders security section 1`] = `
@@ -240,7 +240,7 @@ index 1c5d7197a9..92ff2bc0f3 100644
        >
 diff --git a/apps/web/src/freechat/StrictModeSettings.tsx b/apps/web/src/freechat/StrictModeSettings.tsx
 new file mode 100644
-index 0000000000..c6b057b74c
+index 0000000..c6b057b
 --- /dev/null
 +++ b/apps/web/src/freechat/StrictModeSettings.tsx
 @@ -0,0 +1,83 @@
@@ -328,7 +328,7 @@ index 0000000000..c6b057b74c
 +    );
 +}
 diff --git a/apps/web/src/freechat/i18n.ts b/apps/web/src/freechat/i18n.ts
-index 5f46a0b5fb..143c04b670 100644
+index 5f46a0b..143c04b 100644
 --- a/apps/web/src/freechat/i18n.ts
 +++ b/apps/web/src/freechat/i18n.ts
 @@ -66,6 +66,19 @@ const en = {
@@ -391,7 +391,7 @@ index 5f46a0b5fb..143c04b670 100644
  function table(): Record<Key, string> {
 diff --git a/apps/web/src/freechat/strictMode.test.ts b/apps/web/src/freechat/strictMode.test.ts
 new file mode 100644
-index 0000000000..ad11b32cb0
+index 0000000..ad11b32
 --- /dev/null
 +++ b/apps/web/src/freechat/strictMode.test.ts
 @@ -0,0 +1,131 @@
@@ -528,7 +528,7 @@ index 0000000000..ad11b32cb0
 +});
 diff --git a/apps/web/src/freechat/strictMode.ts b/apps/web/src/freechat/strictMode.ts
 new file mode 100644
-index 0000000000..9b7fd9bb9b
+index 0000000..9b7fd9b
 --- /dev/null
 +++ b/apps/web/src/freechat/strictMode.ts
 @@ -0,0 +1,172 @@
@@ -705,7 +705,7 @@ index 0000000000..9b7fd9bb9b
 +    return stop;
 +}
 diff --git a/apps/web/src/rageshake/rageshake.ts b/apps/web/src/rageshake/rageshake.ts
-index e190d2a631..b1d2774511 100644
+index e190d2a..b1d2774 100644
 --- a/apps/web/src/rageshake/rageshake.ts
 +++ b/apps/web/src/rageshake/rageshake.ts
 @@ -528,6 +528,15 @@ export function tryInitStorage(): Promise<void> {

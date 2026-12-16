@@ -85,7 +85,8 @@ jobs:
       - name: Build the Rust SDK
         if: steps.cache.outputs.cache-hit != 'true'
         run: |
-          mkdir -p rust-sdk
+          mkdir -p rust-sdk ~/.gradle/init.d
+          cp dev/maven-mirror.init.gradle ~/.gradle/init.d/
           dev/build-rust-sdk.sh android rust-sdk/matrix-rust-sdk.aar
 
       - uses: actions/cache/save@55cc8345863c7cc4c66a329aec7e433d2d1c52a9 # v6.1.0
@@ -169,7 +170,7 @@ jobs:
             :libraries:pushstore:impl:testDebugUnitTest \
             :libraries:session-storage:impl:testDebugUnitTest \
             :app:assembleFdroidDebug \
-            --stacktrace --no-configuration-cache
+            --stacktrace --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false
 
       - uses: actions/upload-artifact@cf430e030ddbb5b0abf93d22962f4752f3646cd9 # v7.0.2
         with:

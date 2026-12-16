@@ -1,4 +1,4 @@
-From a425b5da26048f7d5663f218e11f58f63caab852 Mon Sep 17 00:00:00 2001
+From ff6cced64d096313815063f598175e501c61fe1b Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 11/23] FreeChat: batch existence checks, no redirects with the
@@ -136,10 +136,10 @@ index 4322db7036..6253070329 100644
      fun `describe - presets then largest whole unit`() {
          assertThat(Disappearing.describe(0)).isEqualTo(Disappearing.Duration.Off)
 diff --git a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClient.kt b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClient.kt
-index 644f4d93ef..9aa09d0a51 100644
+index e695dcdc61..5414dbb759 100644
 --- a/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClient.kt
 +++ b/libraries/matrix/impl/src/main/kotlin/io/element/android/libraries/matrix/impl/RustMatrixClient.kt
-@@ -1004,6 +1004,8 @@ class RustMatrixClient(
+@@ -1048,6 +1048,8 @@ class RustMatrixClient(
                  connection.connectTimeout = 15_000
                  connection.readTimeout = 30_000
                  connection.useCaches = false

@@ -28,7 +28,7 @@ concurrency:
 
 jobs:
   build:
-    # Element X iOS needs Xcode 27, which this image provides as /Applications/Xcode_27.app.
+    # Element X iOS 26.12 needs Xcode 27.1 or later (iOS 27.1 SDK); upstream builds with 27.2, which this image has.
     runs-on: xcode-27
     timeout-minutes: 240
     steps:
@@ -41,7 +41,7 @@ jobs:
           HOMEBREW_NO_INSTALLED_DEPENDENTS_CHECK: 1
         run: |
           # Selected globally so the project's own tools use the same Xcode.
-          sudo xcode-select -s /Applications/Xcode_27.app
+          sudo xcode-select -s /Applications/Xcode_27.2.app
           brew install xcodegen swiftlint swiftformat git-lfs pkl
           # Upstream keeps some assets in Git LFS; with this the clone in docker/checkout.sh fetches them.
           git lfs install

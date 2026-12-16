@@ -1,4 +1,4 @@
-From 9bef5bd14f9761e59283ff4e44888de8b7ddd142 Mon Sep 17 00:00:00 2001
+From da701490eaaf82e59f1b58c02a93c6dcbe8f9197 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Sat, 24 Oct 2026 00:00:00 +0000
 Subject: [PATCH 19/23] FreeChat: release builds use the local Rust SDK too
