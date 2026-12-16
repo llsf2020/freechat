@@ -189,6 +189,7 @@ Everything lives in `/opt/freechat`; the secrets are in `/opt/freechat/.env`.
 ## Troubleshooting
 
 - **Finding a problem**: logs are off by default. Run `freechat debug-logs on`, reproduce the problem, look at `freechat logs web` or `freechat logs server`, then run `freechat debug-logs off`.
+- **The server does not start after an update**: a new server version can refuse an old setting. Run the installer again: it writes the configuration anew and keeps the data and secrets. Installs from before December 2026 need this once, because Tuwunel 2 refuses their presence settings.
 - **The certificate is not issued**: check that the domain points at the server and that ports 80 and 443 are open. Then run `freechat restart`.
 - **Nothing works after a reboot**: if you installed with the encrypted volume, run `freechat unlock` first.
 - **Chat works but calls do not connect**: check that UDP `3478`, `50100-50200` and TCP `7881` are open in your cloud provider's security group.
