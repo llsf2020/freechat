@@ -1,7 +1,7 @@
-From 9c5a3985255fd78a10856dd612e31b0a023e9ef2 Mon Sep 17 00:00:00 2001
+From 89ac3e677b86bbf68d6d35b0bdee850dbddefe99 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 09/15] FreeChat: notifications only say there are new messages
+Subject: [PATCH 09/16] FreeChat: notifications only say there are new messages
 
 Showing the message in notifications is now off by default, and while it is
 off the notification names neither the sender nor the room either.
@@ -13,7 +13,7 @@ off the notification names neither the sender nor the room either.
  4 files changed, 28 insertions(+), 1 deletion(-)
 
 diff --git a/apps/web/src/Notifier.test.ts b/apps/web/src/Notifier.test.ts
-index 4422a2ea48..fadc0737ef 100644
+index 4422a2e..fadc073 100644
 --- a/apps/web/src/Notifier.test.ts
 +++ b/apps/web/src/Notifier.test.ts
 @@ -48,6 +48,7 @@ import { mkThread } from "test-utils/threads";
@@ -46,7 +46,7 @@ index 4422a2ea48..fadc0737ef 100644
              mockClient!.emit(ClientEvent.Sync, SyncState.Syncing, null);
              emitLiveEvent(event);
 diff --git a/apps/web/src/Notifier.ts b/apps/web/src/Notifier.ts
-index 1011d26d74..863219e741 100644
+index 1011d26..863219e 100644
 --- a/apps/web/src/Notifier.ts
 +++ b/apps/web/src/Notifier.ts
 @@ -29,6 +29,7 @@ import { type PermissionChanged as PermissionChangedEvent } from "@matrix-org/an
@@ -72,7 +72,7 @@ index 1011d26d74..863219e741 100644
  
          // if displayNotification returns non-null,  the platform supports
 diff --git a/apps/web/src/freechat/i18n.ts b/apps/web/src/freechat/i18n.ts
-index 143c04b670..8e1f8d4b55 100644
+index 143c04b..8e1f8d4 100644
 --- a/apps/web/src/freechat/i18n.ts
 +++ b/apps/web/src/freechat/i18n.ts
 @@ -66,6 +66,7 @@ const en = {
@@ -100,7 +100,7 @@ index 143c04b670..8e1f8d4b55 100644
      strict_legend: "本機什麼都不留",
      strict_description:
 diff --git a/apps/web/src/settings/Settings.tsx b/apps/web/src/settings/Settings.tsx
-index 905dfa2bd1..21b2b00917 100644
+index 905dfa2..21b2b00 100644
 --- a/apps/web/src/settings/Settings.tsx
 +++ b/apps/web/src/settings/Settings.tsx
 @@ -1187,7 +1187,8 @@ export const SETTINGS: Settings = {

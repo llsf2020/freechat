@@ -1,4 +1,4 @@
-From 67d28407c7f7b1ff3c706715adf33fa3aec7382c Mon Sep 17 00:00:00 2001
+From 19920e3ede484066b9bfc23df6ae8e82cb2f9cd1 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 08/23] FreeChat: remove per-account data of sessions that no
@@ -19,18 +19,18 @@ for every account not in the session store.
  create mode 100644 libraries/pushstore/impl/src/test/kotlin/io/element/android/libraries/pushstore/impl/freechat/StaleSessionDataCleanerTest.kt
 
 diff --git a/app/src/main/kotlin/io/element/android/x/ElementXApplication.kt b/app/src/main/kotlin/io/element/android/x/ElementXApplication.kt
-index 9120ee8061..eec05e554b 100644
+index 23b974afc1..1907747dfb 100644
 --- a/app/src/main/kotlin/io/element/android/x/ElementXApplication.kt
 +++ b/app/src/main/kotlin/io/element/android/x/ElementXApplication.kt
-@@ -28,6 +28,7 @@ import io.element.android.x.di.ApplicationBindings
- import io.element.android.x.info.logApplicationInfo
+@@ -27,6 +27,7 @@ import io.element.android.x.di.AppGraph
+ import io.element.android.x.di.ApplicationBindings
  import io.element.android.x.initializer.CacheCleanerInitializer
  import io.element.android.x.initializer.CrashInitializer
 +import io.element.android.x.initializer.FreeChatCleanupInitializer
  import io.element.android.x.initializer.PlatformInitializer
  
  // The private constructor is there so the native call screen's host can be a delegate: Android instantiates
-@@ -58,6 +59,7 @@ class ElementXApplication private constructor(
+@@ -57,6 +58,7 @@ class ElementXApplication private constructor(
              initializeComponent(CrashInitializer::class.java)
              initializeComponent(PlatformInitializer::class.java)
              initializeComponent(CacheCleanerInitializer::class.java)

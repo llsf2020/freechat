@@ -65,6 +65,9 @@ jobs:
           path: forks/tuwunel/target/debug/tuwunel
           retention-days: 1
 
+      - name: The installer's configuration starts the server
+        run: dev/check-install-config.sh
+
       - name: Get ntfy for the push test
         run: |
           curl -fsSL -o ntfy.tar.gz "https://github.com/binwiederhier/ntfy/releases/download/v${NTFY_VERSION}/ntfy_${NTFY_VERSION}_linux_amd64.tar.gz"
@@ -79,7 +82,8 @@ jobs:
           dev/run.sh server > dev/server.log 2>&1 &
           server=$!
           for _ in $(seq 1 60); do curl -sf http://localhost:8008/_matrix/client/versions >/dev/null && break; sleep 1; done
-          for t in disappearing event-media metadata private-rooms readburn strict-devices; do
+          # invites comes first: the first account on the server is its admin.
+          for t in invites disappearing event-media metadata private-rooms readburn strict-devices; do
             echo "::group::$t"; dev/e2e-$t.sh || failed="$failed $t"; echo "::endgroup::"
           done
           echo "::group::push"; NTFY_BIN="$PWD/dev/bin/ntfy" dev/e2e-push.sh || failed="$failed push"; echo "::endgroup::"
@@ -137,8 +141,10 @@ jobs:
       - name: Unit tests and type check
         working-directory: forks/element-web/apps/web
         run: |
-          pnpm exec vitest run src/freechat
-          ../../node_modules/.bin/tsc --noEmit -p tsconfig.json
+          failed=0
+          pnpm exec vitest run src/freechat || failed=1
+          ../../node_modules/.bin/tsc --noEmit -p tsconfig.json || failed=1
+          exit $failed
 
       - uses: actions/download-artifact@9000827ccba6bdab643e8b6fd33ac0654aef8333 # v8.0.2
         with:

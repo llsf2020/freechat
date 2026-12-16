@@ -1,7 +1,7 @@
-From cb79306e293b270138adf80c91619699786b80ee Mon Sep 17 00:00:00 2001
+From 0c341e453dc4d0461a5031af711b75ff96171a6e Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 03/15] FreeChat: store per-chat burn-after-read in global
+Subject: [PATCH 03/16] FreeChat: store per-chat burn-after-read in global
  account data
 
 Same format as the server and Element X: {"read_ttl": N, "rooms": {...}}.
@@ -12,7 +12,7 @@ Same format as the server and Element X: {"read_ttl": N, "rooms": {...}}.
  3 files changed, 65 insertions(+), 36 deletions(-)
 
 diff --git a/apps/web/src/freechat/ReadBurnSettings.tsx b/apps/web/src/freechat/ReadBurnSettings.tsx
-index 4a94ee0bd6..1eb2984267 100644
+index 4a94ee0..1eb2984 100644
 --- a/apps/web/src/freechat/ReadBurnSettings.tsx
 +++ b/apps/web/src/freechat/ReadBurnSettings.tsx
 @@ -8,13 +8,14 @@ Please see LICENSE files in the repository root for full details.
@@ -128,7 +128,7 @@ index 4a94ee0bd6..1eb2984267 100644
              showError(e);
          } finally {
 diff --git a/apps/web/src/freechat/disappearing.test.ts b/apps/web/src/freechat/disappearing.test.ts
-index 17655e5a06..55ba7e49c5 100644
+index 17655e5..55ba7e4 100644
 --- a/apps/web/src/freechat/disappearing.test.ts
 +++ b/apps/web/src/freechat/disappearing.test.ts
 @@ -17,9 +17,10 @@ import {
@@ -166,7 +166,7 @@ index 17655e5a06..55ba7e49c5 100644
  
      it("formats delays", () => {
 diff --git a/apps/web/src/freechat/disappearing.ts b/apps/web/src/freechat/disappearing.ts
-index ad9e82420f..e4c092a554 100644
+index ad9e824..e4c092a 100644
 --- a/apps/web/src/freechat/disappearing.ts
 +++ b/apps/web/src/freechat/disappearing.ts
 @@ -68,19 +68,38 @@ export function isRoomAdmin(state: RoomState, userId: string): boolean {

@@ -1,7 +1,7 @@
-From c2734f63ecefdf7cb292fc1a7f4a1c7f21a44f65 Mon Sep 17 00:00:00 2001
+From 2fb25b1dd40fd011908f5c28bce934496709602e Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 00:00:00 +0000
-Subject: [PATCH 15/15] FreeChat: strict mode covers SSO, OAuth and QR logins
+Subject: [PATCH 15/16] FreeChat: strict mode covers SSO, OAuth and QR logins
 
 Those logins stored the credentials and a pickle key, then started the
 session from storage, so a strict session left an access token on disk
@@ -17,7 +17,7 @@ tokens are not written to storage either.
  4 files changed, 77 insertions(+), 1 deletion(-)
 
 diff --git a/apps/web/src/Lifecycle.ts b/apps/web/src/Lifecycle.ts
-index 19a8037d5d..66814452df 100644
+index 19a8037..6681445 100644
 --- a/apps/web/src/Lifecycle.ts
 +++ b/apps/web/src/Lifecycle.ts
 @@ -75,7 +75,9 @@ import {
@@ -63,7 +63,7 @@ index 19a8037d5d..66814452df 100644
          return false;
      }
 diff --git a/apps/web/src/freechat/strictMode.test.ts b/apps/web/src/freechat/strictMode.test.ts
-index 30702753d6..cce187321c 100644
+index 3070275..cce1873 100644
 --- a/apps/web/src/freechat/strictMode.test.ts
 +++ b/apps/web/src/freechat/strictMode.test.ts
 @@ -15,10 +15,12 @@ import {
@@ -115,7 +115,7 @@ index 30702753d6..cce187321c 100644
 +    });
  });
 diff --git a/apps/web/src/freechat/strictMode.ts b/apps/web/src/freechat/strictMode.ts
-index 08b3a10529..c949f3798f 100644
+index 08b3a10..c949f37 100644
 --- a/apps/web/src/freechat/strictMode.ts
 +++ b/apps/web/src/freechat/strictMode.ts
 @@ -23,6 +23,8 @@ Please see LICENSE files in the repository root for full details.
@@ -161,7 +161,7 @@ index 08b3a10529..c949f3798f 100644
  const KEPT_KEYS = [STORAGE_KEY, "mx_local_settings"];
  
 diff --git a/apps/web/src/utils/createMatrixClient.ts b/apps/web/src/utils/createMatrixClient.ts
-index 5d79384567..495ea50840 100644
+index 5d79384..495ea50 100644
 --- a/apps/web/src/utils/createMatrixClient.ts
 +++ b/apps/web/src/utils/createMatrixClient.ts
 @@ -20,6 +20,7 @@ import { VerificationMethod } from "matrix-js-sdk/src/types";

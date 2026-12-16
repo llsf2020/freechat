@@ -1,4 +1,4 @@
-From 720f6877757e83a4037ef72877e7611cd15796ea Mon Sep 17 00:00:00 2001
+From bdcd8d554979d8ace95f28a26397fbdc15a46b90 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Tue, 03 Nov 2026 00:00:00 +0000
 Subject: [PATCH 22/23] FreeChat: emergency PIN for the app lock
@@ -173,10 +173,10 @@ index 0000000000..4387458573
 +    }
 +}
 diff --git a/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/pin/DefaultPinCodeManager.kt b/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/pin/DefaultPinCodeManager.kt
-index d699357933..3f8dd29f08 100644
+index 7b55316143..eb5f8a4719 100644
 --- a/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/pin/DefaultPinCodeManager.kt
 +++ b/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/pin/DefaultPinCodeManager.kt
-@@ -93,6 +93,7 @@ class DefaultPinCodeManager(
+@@ -96,6 +96,7 @@ class DefaultPinCodeManager(
  
      override suspend fun deletePinCode() {
          lockScreenStore.deleteEncryptedPinCode()
@@ -184,7 +184,7 @@ index d699357933..3f8dd29f08 100644
          lockScreenStore.resetCounter()
          secretKeyRepository.deleteKey(SECRET_KEY_ALIAS)
          callbacks.forEach { it.onPinCodeRemoved() }
-@@ -101,4 +102,35 @@ class DefaultPinCodeManager(
+@@ -104,4 +105,35 @@ class DefaultPinCodeManager(
      override suspend fun getRemainingPinCodeAttemptsNumber(): Int {
          return lockScreenStore.getRemainingPinCodeAttemptsNumber()
      }
@@ -358,7 +358,7 @@ index bce20b2418..0a9d510e07 100644
          this[remainingAttemptsKey]?.coerceIn(0, lockScreenConfig.maxPinCodeAttemptsBeforeLogout)
              ?: lockScreenConfig.maxPinCodeAttemptsBeforeLogout
 diff --git a/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/unlock/PinUnlockPresenter.kt b/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/unlock/PinUnlockPresenter.kt
-index 65afba669d..abc4da4b5b 100644
+index 637ed52657..c8fc52cb50 100644
 --- a/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/unlock/PinUnlockPresenter.kt
 +++ b/features/lockscreen/impl/src/main/kotlin/io/element/android/features/lockscreen/impl/unlock/PinUnlockPresenter.kt
 @@ -92,6 +92,11 @@ class PinUnlockPresenter(
@@ -473,7 +473,7 @@ index 0000000000..334862f269
 +    }
 +}
 diff --git a/features/lockscreen/impl/src/test/kotlin/io/element/android/features/lockscreen/impl/pin/storage/InMemoryLockScreenStore.kt b/features/lockscreen/impl/src/test/kotlin/io/element/android/features/lockscreen/impl/pin/storage/InMemoryLockScreenStore.kt
-index 312a33b7f1..0efdee342a 100644
+index aba4f0e54c..de8d368619 100644
 --- a/features/lockscreen/impl/src/test/kotlin/io/element/android/features/lockscreen/impl/pin/storage/InMemoryLockScreenStore.kt
 +++ b/features/lockscreen/impl/src/test/kotlin/io/element/android/features/lockscreen/impl/pin/storage/InMemoryLockScreenStore.kt
 @@ -11,6 +11,7 @@ package io.element.android.features.lockscreen.impl.pin.storage

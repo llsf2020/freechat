@@ -1,4 +1,4 @@
-From f8773a196b886d16ca7408b69bbe6e20b8b6e4e4 Mon Sep 17 00:00:00 2001
+From b43aa5c22505a94a073d635f4f00d67dd1a10e79 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 04/16] FreeChat: strict mode and global privacy settings on
@@ -23,7 +23,7 @@ and the strict mode switch. Untested: needs a Mac to build.
  create mode 100644 ElementX/Sources/FreeChat/FreeChatStrictMode.swift
 
 diff --git a/ElementX/Sources/Application/AppCoordinator.swift b/ElementX/Sources/Application/AppCoordinator.swift
-index bbe395257..c6c381eaa 100644
+index 3953fb9f7..db5a5680c 100644
 --- a/ElementX/Sources/Application/AppCoordinator.swift
 +++ b/ElementX/Sources/Application/AppCoordinator.swift
 @@ -33,6 +33,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
@@ -34,7 +34,7 @@ index bbe395257..c6c381eaa 100644
      
      private var backgroundRefreshSyncObserver: AnyCancellable?
      
-@@ -868,6 +869,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
+@@ -875,6 +876,7 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
      @objc
      private func applicationDidEnterBackground() {
          MXLog.info("Application did enter background")
@@ -42,7 +42,7 @@ index bbe395257..c6c381eaa 100644
          
          scheduleDelayedPauseServices()
          scheduleBackgroundAppRefresh()
-@@ -901,6 +903,16 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
+@@ -908,6 +910,16 @@ class AppCoordinator: AppCoordinatorProtocol, NotificationManagerDelegate, Secur
      private func applicationWillEnterForeground() {
          MXLog.info("Application will enter foreground")
          endActiveBackgroundTask()
@@ -293,7 +293,7 @@ index 000000000..6ec4f2980
 +    private static let strictClient = Mutex(false)
 +}
 diff --git a/ElementX/Sources/Screens/Settings/SettingsScreen/SettingsScreenCoordinator.swift b/ElementX/Sources/Screens/Settings/SettingsScreen/SettingsScreenCoordinator.swift
-index afd063322..364b04aa4 100644
+index 684dc9485..886b10850 100644
 --- a/ElementX/Sources/Screens/Settings/SettingsScreen/SettingsScreenCoordinator.swift
 +++ b/ElementX/Sources/Screens/Settings/SettingsScreen/SettingsScreenCoordinator.swift
 @@ -55,9 +55,16 @@ final class SettingsScreenCoordinator: CoordinatorProtocol {
@@ -322,7 +322,7 @@ index afd063322..364b04aa4 100644
      }
  }
 diff --git a/ElementX/Sources/Screens/Settings/SettingsScreen/View/SettingsScreen.swift b/ElementX/Sources/Screens/Settings/SettingsScreen/View/SettingsScreen.swift
-index fe3733845..11b0167b1 100644
+index 5c7d0c40e..ab3a94353 100644
 --- a/ElementX/Sources/Screens/Settings/SettingsScreen/View/SettingsScreen.swift
 +++ b/ElementX/Sources/Screens/Settings/SettingsScreen/View/SettingsScreen.swift
 @@ -12,6 +12,7 @@ import SwiftUI
@@ -345,7 +345,7 @@ index fe3733845..11b0167b1 100644
              
              appSettingsSection
 diff --git a/ElementX/Sources/Services/Authentication/AuthenticationService.swift b/ElementX/Sources/Services/Authentication/AuthenticationService.swift
-index 23460fdf7..cb1ce0d3b 100644
+index 70155b036..4c201b4af 100644
 --- a/ElementX/Sources/Services/Authentication/AuthenticationService.swift
 +++ b/ElementX/Sources/Services/Authentication/AuthenticationService.swift
 @@ -156,7 +156,9 @@ class AuthenticationService: AuthenticationServiceProtocol {
@@ -360,7 +360,7 @@ index 23460fdf7..cb1ce0d3b 100644
              let refreshToken = try? client.session().refreshToken
              if refreshToken != nil {
 diff --git a/ElementX/Sources/Services/Client/ClientFactory.swift b/ElementX/Sources/Services/Client/ClientFactory.swift
-index 5956155d9..e557889b9 100644
+index 4e37e6275..d75344cb4 100644
 --- a/ElementX/Sources/Services/Client/ClientFactory.swift
 +++ b/ElementX/Sources/Services/Client/ClientFactory.swift
 @@ -26,17 +26,26 @@ nonisolated struct ClientFactory: ClientFactoryProtocol {
@@ -395,10 +395,10 @@ index 5956155d9..e557889b9 100644
          return try await build(builder, for: .authentication, appHooks: appHooks)
      }
 diff --git a/ElementX/Sources/Services/UserSession/UserSessionStore.swift b/ElementX/Sources/Services/UserSession/UserSessionStore.swift
-index 6bab56fcd..e3c54b2f4 100644
+index 40aa36959..9a71180fa 100644
 --- a/ElementX/Sources/Services/UserSession/UserSessionStore.swift
 +++ b/ElementX/Sources/Services/UserSession/UserSessionStore.swift
-@@ -88,6 +88,12 @@ class UserSessionStore: UserSessionStoreProtocol {
+@@ -89,6 +89,12 @@ class UserSessionStore: UserSessionStoreProtocol {
              let userSettings = appHooks.userSessionHook.configure(appSettings.userSettings(for: userID), forHomeserver: client.homeserver())
              let clientProxy = try await setupProxyForClient(client, userSettings: userSettings)
              

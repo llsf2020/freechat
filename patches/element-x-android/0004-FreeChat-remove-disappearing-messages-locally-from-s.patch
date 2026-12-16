@@ -1,4 +1,4 @@
-From a85be0492bc68c18250de09ff0bfdfe26fd655c2 Mon Sep 17 00:00:00 2001
+From 1aa41ae12531efccefcdca19a385f563c60a2caf Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
 Subject: [PATCH 04/23] FreeChat: remove disappearing messages locally from
@@ -18,7 +18,7 @@ messages still exist (existing_events) to drop burned ones.
  create mode 100644 features/messages/impl/src/test/kotlin/io/element/android/features/messages/impl/timeline/freechat/DisappearingTimelineFilterTest.kt
 
 diff --git a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
-index 069bf9cde0..c7b60e696f 100644
+index 7ff06be521..ecd936fe47 100644
 --- a/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 +++ b/features/messages/impl/src/main/kotlin/io/element/android/features/messages/impl/timeline/TimelinePresenter.kt
 @@ -33,6 +33,7 @@ import io.element.android.features.messages.impl.crypto.sendfailure.resolve.Reso
@@ -29,15 +29,15 @@ index 069bf9cde0..c7b60e696f 100644
  import io.element.android.features.messages.impl.timeline.freechat.hideDeletedMessages
  import io.element.android.features.messages.impl.timeline.model.NewEventState
  import io.element.android.features.messages.impl.timeline.model.TimelineItem
-@@ -118,6 +119,7 @@ class TimelinePresenter(
-     private val timelineProtectionPresenter: Presenter<TimelineProtectionState>,
+@@ -121,6 +122,7 @@ class TimelinePresenter(
      private val clipboardHelper: ClipboardHelper,
      private val toastHelper: ToastHelper,
+     private val appPreferencesStore: AppPreferencesStore,
 +    private val disappearingTimelineFilter: DisappearingTimelineFilter = DisappearingTimelineFilter.None, // FreeChat
  ) : Presenter<TimelineState> {
      private val tag = "TimelinePresenter"
  
-@@ -374,8 +376,7 @@ class TimelinePresenter(
+@@ -384,8 +386,7 @@ class TimelinePresenter(
  
          LaunchedEffect(Unit) {
              // FreeChat: deleted messages vanish without a placeholder.
