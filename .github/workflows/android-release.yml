@@ -199,7 +199,7 @@ jobs:
           path: forks/element-x-android/libraries/rustsdk
 
       - name: Release APKs
-        run: dev/build-android.sh :app:assembleFdroidRelease --stacktrace --no-configuration-cache
+        run: dev/build-android.sh :app:assembleFdroidRelease --stacktrace --no-configuration-cache -Dorg.gradle.unsafe.isolated-projects=false
 
       - name: Sign
         id: sign

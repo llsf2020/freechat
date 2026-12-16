@@ -1,10 +1,10 @@
-From 8a57304d0be2edfcf399ee81afcbcc7f3cfb4c34 Mon Sep 17 00:00:00 2001
+From 4fd2b90d95ca76645f1518e27c2aa6f5dcf3b79e Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 25 Nov 2026 00:00:00 +0000
 Subject: [PATCH 3/3] FreeChat: dependency security updates
 
-rustix 1.1.6 (RUSTSEC-2026-0486), quinn-udp 0.5.16 (RUSTSEC-2026-0538), url 2.5.9 (RUSTSEC-2026-0592),
-serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and curve25519-dalek 5.1.0 (RUSTSEC-2026-0620).
+quinn-udp 0.5.16 (RUSTSEC-2026-0538), serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659) and
+curve25519-dalek 5.1.0 (RUSTSEC-2026-0620).
 ---
  Cargo.lock | 30 +++++++++++++++---------------
  1 file changed, 15 insertions(+), 15 deletions(-)
