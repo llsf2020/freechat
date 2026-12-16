@@ -23,8 +23,9 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	cargo build --release --locked --bin tuwunel \
 	&& cp target/release/tuwunel /usr/local/bin/tuwunel
 
-FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0
-# Security updates released after the base image was built.
+FROM debian:trixie-slim@sha256:8aa5a7bf5a1955bddbe7d74fcdd0b91ab30e74362a8b73af672b0481b35b44a0 AS runtime
+# Security updates released after the base image was built. images.yml never takes this stage from the build
+# cache, so every published image has the updates of its build day.
 RUN apt-get update \
 	&& DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
 	&& apt-get install -y --no-install-recommends liburing2 ca-certificates \
