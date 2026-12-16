@@ -84,6 +84,7 @@ jobs:
           context: .
           file: docker/server.Dockerfile
           platforms: ${{ matrix.platform }}
+          no-cache-filters: runtime
           cache-from: type=gha,scope=server-${{ needs.meta.outputs.server_tag }}-${{ matrix.runner }}
           cache-to: type=gha,mode=max,scope=server-${{ needs.meta.outputs.server_tag }}-${{ matrix.runner }}
           outputs: type=image,name=ghcr.io/${{ needs.meta.outputs.owner }}/freechat-server,push-by-digest=true,name-canonical=true,push=true
@@ -141,6 +142,7 @@ jobs:
           context: .
           file: docker/web.Dockerfile
           platforms: ${{ needs.meta.outputs.web_platforms }}
+          no-cache-filters: runtime
           cache-from: type=gha,scope=web
           cache-to: type=gha,mode=max,scope=web
           push: true

@@ -6,7 +6,7 @@
 # config.json at /srv/web/config.json.
 
 # The static build is architecture independent, so it runs natively on the builder.
-FROM --platform=$BUILDPLATFORM node:24-bookworm@sha256:49f7adaf9f1574bc45c20ea317139b39a59d7e758d0e93745e112fd85cb42623 AS build
+FROM --platform=$BUILDPLATFORM node:24-bookworm@sha256:2eff7bfe375e165896a9398f15ec98647a1882909c9fb31fca16dd3e1dfe3624 AS build
 RUN corepack enable \
 	&& apt-get update && apt-get install -y --no-install-recommends python3-pil \
 	&& rm -rf /var/lib/apt/lists/*
@@ -28,7 +28,8 @@ RUN --mount=type=cache,target=/root/.local/share/pnpm/store \
 COPY docker/check-csp.py deploy/install.sh /freechat/csp/
 RUN python3 /freechat/csp/check-csp.py apps/web/webapp /freechat/csp/install.sh
 
-FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0
-# Security updates released after the base image was built.
+FROM caddy:2.11.9-alpine@sha256:003a97808e781aa9f7e75cc2f43d34d461099031faf5e20faefb9f61126836f0 AS runtime
+# Security updates released after the base image was built. images.yml never takes this stage from the build
+# cache, so every published image has the updates of its build day.
 RUN apk upgrade --no-cache
 COPY --from=build /src/apps/web/webapp /srv/web

@@ -1,7 +1,7 @@
-From a239e7b648974b82a78801443cfe195c6247ad01 Mon Sep 17 00:00:00 2001
+From a8fdf4a9ae1c8edf57457c050be055906c3f7cd1 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Tue, 03 Nov 2026 00:00:00 +0000
-Subject: [PATCH 15/16] FreeChat: invite codes for the freechat command
+Subject: [PATCH 15/17] FreeChat: invite codes for the freechat command
 
 Local-only routes under /_freechat/admin/ issue, list and revoke
 database registration tokens limited in uses and time. Caddy does not
