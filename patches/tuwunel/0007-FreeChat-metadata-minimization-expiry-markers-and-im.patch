@@ -1,7 +1,7 @@
-From 3012c819bb3cc79ad64e74db8dc6da55e8899bb0 Mon Sep 17 00:00:00 2001
+From 1ee42547533084d25dee3a24b697b4c2e4a65b88 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 07/16] FreeChat: metadata minimization; expiry markers and
+Subject: [PATCH 07/17] FreeChat: metadata minimization; expiry markers and
  immediate purge
 
 - Devices: never store IP addresses or device names (also on rename);

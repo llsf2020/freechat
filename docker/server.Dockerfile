@@ -23,8 +23,9 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
 	cargo build --release --locked --bin tuwunel \
 	&& cp target/release/tuwunel /usr/local/bin/tuwunel
 
-FROM ubuntu:26.04@sha256:d66b366dac61b575bee2aef07e9c26e8070096fbe84a3d4d3eb0da069b5d76db
-# Security updates released after the base image was built.
+FROM ubuntu:26.04@sha256:a8417def3fc37c2d8cf513fe69ef871d415a45a27847779fae461c5047710edd AS runtime
+# Security updates released after the base image was built. images.yml never takes this stage from the build
+# cache, so every published image has the updates of its build day.
 RUN apt-get update \
 	&& DEBIAN_FRONTEND=noninteractive apt-get upgrade -y \
 	&& apt-get install -y --no-install-recommends liburing2 ca-certificates \

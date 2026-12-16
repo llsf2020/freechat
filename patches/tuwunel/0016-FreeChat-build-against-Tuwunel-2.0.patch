@@ -1,7 +1,7 @@
-From 8f2eaaea5b7e96dbde34d3fa625f1fa0a00e6cca Mon Sep 17 00:00:00 2001
+From dba18f4ecc04c70488926f320c7e7540b82d4754 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 18 Nov 2026 00:00:00 +0000
-Subject: [PATCH 16/16] FreeChat: build against Tuwunel 2.0
+Subject: [PATCH 16/17] FreeChat: build against Tuwunel 2.0
 
 Event, StateKey and the PDU types moved from tuwunel_core::matrix to the tuwunel_matrix crate; append_pdu now rebinds pdu_json after read_replaced, so the expiry annotation needs it mutable.
 ---

@@ -1,7 +1,7 @@
-From ce20f777fb74a11f89e6b32ef57ce9e10b3f7d5f Mon Sep 17 00:00:00 2001
+From 9cb0077b8f58f739361dcfb18603c9bfca6e50bd Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 02/16] FreeChat: always return the disappearing TTL in sliding
+Subject: [PATCH 02/17] FreeChat: always return the disappearing TTL in sliding
  sync
 
 matrix-rust-sdk clients (Element X) only store state their sync asked

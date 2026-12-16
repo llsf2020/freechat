@@ -1,7 +1,7 @@
-From 067f74cded6ff61bb4ea5ca5dbd41f0f86f0bdf9 Mon Sep 17 00:00:00 2001
+From 050b7e44abd84b5c12178a94692e21d750f9de67 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 11/16] FreeChat: deleted messages leave the database files too
+Subject: [PATCH 11/17] FreeChat: deleted messages leave the database files too
 
 No WAL archive; after messages are purged, all memtables are flushed and the
 event maps compacted all the way down, at most daily. There is no server-side
