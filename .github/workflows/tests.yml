@@ -82,7 +82,8 @@ jobs:
           dev/run.sh server > dev/server.log 2>&1 &
           server=$!
           for _ in $(seq 1 60); do curl -sf http://localhost:8008/_matrix/client/versions >/dev/null && break; sleep 1; done
-          for t in disappearing event-media metadata private-rooms readburn strict-devices; do
+          # invites comes first: the first account on the server is its admin.
+          for t in invites disappearing event-media metadata private-rooms readburn strict-devices; do
             echo "::group::$t"; dev/e2e-$t.sh || failed="$failed $t"; echo "::endgroup::"
           done
           echo "::group::push"; NTFY_BIN="$PWD/dev/bin/ntfy" dev/e2e-push.sh || failed="$failed push"; echo "::endgroup::"

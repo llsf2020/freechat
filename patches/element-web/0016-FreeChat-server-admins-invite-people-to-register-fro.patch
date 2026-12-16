@@ -1,0 +1,387 @@
+From acd11ac3224c408fe4def12083c074a4155777dd Mon Sep 17 00:00:00 2001
+From: sjcsf <346224915+llsf2020@users.noreply.github.com>
+Date: Wed, 16 Dec 2026 00:00:00 +0000
+Subject: [PATCH 16/16] FreeChat: server admins invite people to register from
+ the settings
+
+Settings > Account shows admins a section to create, copy and revoke registration invites. The server
+decides who is an admin; everybody else sees nothing.
+---
+ .../tabs/user/AccountUserSettingsTab.tsx      |   2 +
+ apps/web/src/freechat/InviteSettings.test.tsx |  71 +++++++++
+ apps/web/src/freechat/InviteSettings.tsx      | 145 ++++++++++++++++++
+ apps/web/src/freechat/api.ts                  |  45 ++++++
+ apps/web/src/freechat/i18n.ts                 |  43 ++++++
+ 5 files changed, 306 insertions(+)
+ create mode 100644 apps/web/src/freechat/InviteSettings.test.tsx
+ create mode 100644 apps/web/src/freechat/InviteSettings.tsx
+
+diff --git a/apps/web/src/components/views/settings/tabs/user/AccountUserSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/user/AccountUserSettingsTab.tsx
+index 3c5f40f..d420164 100644
+--- a/apps/web/src/components/views/settings/tabs/user/AccountUserSettingsTab.tsx
++++ b/apps/web/src/components/views/settings/tabs/user/AccountUserSettingsTab.tsx
+@@ -25,6 +25,7 @@ import { SettingsSection } from "../../shared/SettingsSection";
+ import { SettingsSubsection, SettingsSubsectionText } from "../../shared/SettingsSubsection";
+ import { UserPersonalInfoSettings } from "../../UserPersonalInfoSettings";
+ import { SDKContext } from "../../../../../contexts/SDKContext.ts";
++import { InviteSettings } from "../../../../../freechat/InviteSettings";
+ 
+ interface IProps {
+     closeSettingsFn: () => void;
+@@ -191,6 +192,7 @@ const AccountUserSettingsTab: React.FC<IProps> = ({ closeSettingsFn, startCustom
+             {(!isAccountManagedExternally || canMake3pidChanges) && (
+                 <UserPersonalInfoSettings canMake3pidChanges={canMake3pidChanges} />
+             )}
++            <InviteSettings />
+             <AccountSection
+                 canChangePassword={canChangePassword}
+                 onPasswordChanged={onPasswordChanged}
+diff --git a/apps/web/src/freechat/InviteSettings.test.tsx b/apps/web/src/freechat/InviteSettings.test.tsx
+new file mode 100644
+index 0000000..fddeb3f
+--- /dev/null
++++ b/apps/web/src/freechat/InviteSettings.test.tsx
+@@ -0,0 +1,71 @@
++/*
++Copyright 2026 FreeChat contributors
++
++SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
++Please see LICENSE files in the repository root for full details.
++*/
++
++import React from "react";
++import { afterEach, describe, expect, it, vi } from "vitest";
++import { cleanup, fireEvent, render, screen, waitFor } from "@testing-library/react";
++import { type MatrixClient } from "matrix-js-sdk/src/matrix";
++
++import MatrixClientContext from "../contexts/MatrixClientContext";
++import { InviteSettings, inviteMessage } from "./InviteSettings";
++
++const INVITE = { token: "abcDEF123", uses: 0, max_uses: 1, expires_at: 1800000000000 };
++
++function renderWith(authedRequest: ReturnType<typeof vi.fn>): ReturnType<typeof render> {
++    const client = { http: { authedRequest } } as unknown as MatrixClient;
++    return render(
++        <MatrixClientContext.Provider value={client}>
++            <InviteSettings />
++        </MatrixClientContext.Provider>,
++    );
++}
++
++describe("FreeChat registration invites", () => {
++    afterEach(cleanup);
++
++    it("shows nothing to people who are not server admins", async () => {
++        const request = vi.fn().mockRejectedValue(new Error("M_FORBIDDEN"));
++        const { container } = renderWith(request);
++        await waitFor(() => expect(request).toHaveBeenCalled());
++        expect(container.innerHTML).toBe("");
++    });
++
++    it("issues an invite for one account and seven days by default", async () => {
++        let invites: (typeof INVITE)[] = [];
++        const request = vi.fn(async (method: string) => {
++            if (method === "POST") {
++                invites = [INVITE];
++                return INVITE;
++            }
++            return { invites };
++        });
++        renderWith(request);
++        fireEvent.click(await screen.findByRole("button", { name: "Create invite code" }));
++        expect(await screen.findByText(INVITE.token)).toBeTruthy();
++        const post = request.mock.calls.find(([method]) => method === "POST") as unknown[];
++        expect(post[1]).toBe("/invites");
++        expect(post[3]).toEqual({ max_uses: 1, max_age_secs: 604800 });
++    });
++
++    it("revokes an invite", async () => {
++        let invites = [INVITE];
++        const request = vi.fn(async (method: string) => {
++            if (method === "DELETE") invites = [];
++            return { invites };
++        });
++        renderWith(request);
++        fireEvent.click(await screen.findByRole("button", { name: "Revoke" }));
++        await waitFor(() => expect(screen.queryByText(INVITE.token)).toBeNull());
++        expect(request.mock.calls.some((c: unknown[]) => c[0] === "DELETE" && c[1] === "/invites/abcDEF123")).toBe(true);
++    });
++
++    it("copies the sign-up address together with the code", () => {
++        const text = inviteMessage("abc");
++        expect(text).toContain("#/register");
++        expect(text).toContain("abc");
++    });
++});
+diff --git a/apps/web/src/freechat/InviteSettings.tsx b/apps/web/src/freechat/InviteSettings.tsx
+new file mode 100644
+index 0000000..c763bc4
+--- /dev/null
++++ b/apps/web/src/freechat/InviteSettings.tsx
+@@ -0,0 +1,145 @@
++/*
++Copyright 2026 FreeChat contributors
++
++SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
++Please see LICENSE files in the repository root for full details.
++*/
++
++/*
++ * FreeChat: registration invites for server admins. Everybody else sees nothing: the server refuses them.
++ */
++
++import React, { type JSX, useCallback, useContext, useEffect, useState } from "react";
++import { logger } from "matrix-js-sdk/src/logger";
++
++import MatrixClientContext from "../contexts/MatrixClientContext";
++import Modal from "../Modal";
++import ErrorDialog from "../components/views/dialogs/ErrorDialog";
++import AccessibleButton from "../components/views/elements/AccessibleButton";
++import Field from "../components/views/elements/Field";
++import { SettingsSection } from "../components/views/settings/shared/SettingsSection";
++import { copyPlaintext } from "../utils/strings";
++import { type RegistrationInvite, createInvite, listInvites, revokeInvite } from "./api";
++import { ft } from "./i18n";
++
++const DAY_SECS = 24 * 60 * 60;
++
++function showError(e: unknown): void {
++    logger.error("FreeChat: registration invites", e);
++    Modal.createDialog(ErrorDialog, {
++        title: ft("invite_error_title"),
++        description: e instanceof Error ? e.message : String(e),
++    });
++}
++
++/** What the admin sends to the person they invite. */
++export function inviteMessage(code: string): string {
++    const url = `${window.location.origin}${window.location.pathname}#/register`;
++    return ft("invite_message", { url, code });
++}
++
++function limits(invite: RegistrationInvite): string {
++    const uses =
++        invite.max_uses === null
++            ? ft("invite_used_unlimited", { uses: invite.uses })
++            : ft("invite_used", { uses: invite.uses, max: invite.max_uses });
++    if (invite.expires_at === null) return uses;
++    return `${uses} · ${ft("invite_expires", { date: new Date(invite.expires_at).toLocaleString() })}`;
++}
++
++export function InviteSettings(): JSX.Element | null {
++    const client = useContext(MatrixClientContext);
++    // null until the server has said that this account may manage invites
++    const [invites, setInvites] = useState<RegistrationInvite[] | null>(null);
++    const [uses, setUses] = useState("1");
++    const [days, setDays] = useState("7");
++    const [busy, setBusy] = useState(false);
++    const [copied, setCopied] = useState<string | null>(null);
++
++    const refresh = useCallback(async (): Promise<void> => {
++        setInvites(await listInvites(client));
++    }, [client]);
++
++    useEffect(() => {
++        // Not a server admin, or a server without this feature: show nothing.
++        refresh().catch(() => setInvites(null));
++    }, [refresh]);
++
++    if (invites === null) return null;
++
++    const run = async (action: () => Promise<unknown>): Promise<void> => {
++        setBusy(true);
++        try {
++            await action();
++            await refresh();
++        } catch (e) {
++            showError(e);
++        } finally {
++            setBusy(false);
++        }
++    };
++
++    const copy = async (code: string): Promise<void> => {
++        if (await copyPlaintext(inviteMessage(code))) setCopied(code);
++    };
++
++    return (
++        <SettingsSection heading={ft("invite_section")}>
++            <p>{ft("invite_description")}</p>
++            <Field
++                element="select"
++                label={ft("invite_uses_label")}
++                value={uses}
++                disabled={busy}
++                onChange={(ev: React.ChangeEvent<HTMLSelectElement>) => setUses(ev.target.value)}
++            >
++                {["1", "5", "10", "50"].map((n) => (
++                    <option key={n} value={n}>
++                        {n}
++                    </option>
++                ))}
++                <option value="0">{ft("invite_uses_unlimited")}</option>
++            </Field>
++            <Field
++                element="select"
++                label={ft("invite_days_label")}
++                value={days}
++                disabled={busy}
++                onChange={(ev: React.ChangeEvent<HTMLSelectElement>) => setDays(ev.target.value)}
++            >
++                {["1", "7", "30"].map((n) => (
++                    <option key={n} value={n}>
++                        {n === "1" ? ft("day") : ft("days", { count: n })}
++                    </option>
++                ))}
++            </Field>
++            <AccessibleButton
++                kind="primary"
++                disabled={busy}
++                onClick={() => void run(() => createInvite(client, Number(uses) || null, Number(days) * DAY_SECS))}
++            >
++                {ft("invite_create")}
++            </AccessibleButton>
++            {invites.length === 0 && <p>{ft("invite_none")}</p>}
++            {invites.map((invite) => (
++                <div key={invite.token} data-testid="freechat-invite">
++                    <p>
++                        <code>{invite.token}</code>
++                        <br />
++                        {limits(invite)}
++                    </p>
++                    <AccessibleButton kind="primary_outline" onClick={() => void copy(invite.token)}>
++                        {copied === invite.token ? ft("copied") : ft("invite_copy")}
++                    </AccessibleButton>{" "}
++                    <AccessibleButton
++                        kind="danger_outline"
++                        disabled={busy}
++                        onClick={() => void run(() => revokeInvite(client, invite.token))}
++                    >
++                        {ft("invite_revoke")}
++                    </AccessibleButton>
++                </div>
++            ))}
++        </SettingsSection>
++    );
++}
+diff --git a/apps/web/src/freechat/api.ts b/apps/web/src/freechat/api.ts
+index db7642d..720461f 100644
+--- a/apps/web/src/freechat/api.ts
++++ b/apps/web/src/freechat/api.ts
+@@ -66,3 +66,48 @@ export async function existingEvents(client: MatrixClient, roomId: string, event
+     );
+     return new Set(res.existing);
+ }
++
++/** A code that lets people register on this server. */
++export interface RegistrationInvite {
++    token: string;
++    /** Accounts created with it so far. */
++    uses: number;
++    /** How many accounts it may create; null means any number until it expires. */
++    max_uses: number | null;
++    /** Milliseconds since the epoch; null means it does not expire by time. */
++    expires_at: number | null;
++}
++
++/** The invites that can still be used. Server admins only. */
++export async function listInvites(client: MatrixClient): Promise<RegistrationInvite[]> {
++    const res = await client.http.authedRequest<{ invites: RegistrationInvite[] }>(
++        Method.Get,
++        "/invites",
++        undefined,
++        undefined,
++        { prefix: PREFIX },
++    );
++    return res.invites;
++}
++
++/** Issues an invite for maxUses accounts (null: any number) within maxAgeSecs. Server admins only. */
++export async function createInvite(
++    client: MatrixClient,
++    maxUses: number | null,
++    maxAgeSecs: number,
++): Promise<RegistrationInvite> {
++    return client.http.authedRequest<RegistrationInvite>(
++        Method.Post,
++        "/invites",
++        undefined,
++        { ...(maxUses === null ? {} : { max_uses: maxUses }), max_age_secs: maxAgeSecs },
++        { prefix: PREFIX },
++    );
++}
++
++/** Revokes an invite; accounts it created stay. Server admins only. */
++export async function revokeInvite(client: MatrixClient, token: string): Promise<void> {
++    await client.http.authedRequest(Method.Delete, `/invites/${encodeURIComponent(token)}`, undefined, undefined, {
++        prefix: PREFIX,
++    });
++}
+diff --git a/apps/web/src/freechat/i18n.ts b/apps/web/src/freechat/i18n.ts
+index eedbccf..3776889 100644
+--- a/apps/web/src/freechat/i18n.ts
++++ b/apps/web/src/freechat/i18n.ts
+@@ -82,6 +82,21 @@ const en = {
+     strict_confirm_button: "Sign out and turn on",
+     channel_label: "Channel",
+     channel_description: "Only moderators and admins can post; everyone else can read and react.",
++    invite_section: "Invite people to register",
++    invite_description:
++        "Create a code for someone who has no account on this server yet. They enter it as the registration token when they sign up. Only server admins see this.",
++    invite_uses_label: "Accounts the code can create",
++    invite_uses_unlimited: "Unlimited",
++    invite_days_label: "Valid for",
++    invite_create: "Create invite code",
++    invite_none: "There are no usable invite codes.",
++    invite_used: "Used %(uses)s of %(max)s",
++    invite_used_unlimited: "Used %(uses)s times, no limit",
++    invite_expires: "valid until %(date)s",
++    invite_copy: "Copy invitation",
++    invite_revoke: "Revoke",
++    invite_error_title: "Could not change the invite codes",
++    invite_message: "Sign up here: %(url)s\nRegistration token: %(code)s",
+ };
+ 
+ type Key = keyof typeof en;
+@@ -150,6 +165,20 @@ const zhHans: Record<Key, string> = {
+     strict_confirm_button: "退出并开启",
+     channel_label: "频道",
+     channel_description: "只有版主和管理员能发言，其他人只能看和回应表情。",
++    invite_section: "邀请注册",
++    invite_description: "给还没有本服务器账号的人生成一个邀请码，对方注册时填在「注册 Token」里。只有服务器管理员能看到这里。",
++    invite_uses_label: "可注册的账号数",
++    invite_uses_unlimited: "不限",
++    invite_days_label: "有效期",
++    invite_create: "生成邀请码",
++    invite_none: "目前没有可用的邀请码。",
++    invite_used: "已用 %(uses)s / %(max)s 次",
++    invite_used_unlimited: "已用 %(uses)s 次，不限次数",
++    invite_expires: "有效期至 %(date)s",
++    invite_copy: "复制邀请",
++    invite_revoke: "作废",
++    invite_error_title: "无法修改邀请码",
++    invite_message: "注册地址：%(url)s\n注册 Token（邀请码）：%(code)s",
+ };
+ 
+ const zhHant: Record<Key, string> = {
+@@ -216,6 +245,20 @@ const zhHant: Record<Key, string> = {
+     strict_confirm_button: "登出並開啟",
+     channel_label: "頻道",
+     channel_description: "只有版主和管理員能發言，其他人只能看和回應表情。",
++    invite_section: "邀請註冊",
++    invite_description: "給還沒有本伺服器帳號的人產生一個邀請碼，對方註冊時填在「註冊 Token」裡。只有伺服器管理員能看到這裡。",
++    invite_uses_label: "可註冊的帳號數",
++    invite_uses_unlimited: "不限",
++    invite_days_label: "有效期",
++    invite_create: "產生邀請碼",
++    invite_none: "目前沒有可用的邀請碼。",
++    invite_used: "已用 %(uses)s / %(max)s 次",
++    invite_used_unlimited: "已用 %(uses)s 次，不限次數",
++    invite_expires: "有效期至 %(date)s",
++    invite_copy: "複製邀請",
++    invite_revoke: "作廢",
++    invite_error_title: "無法修改邀請碼",
++    invite_message: "註冊網址：%(url)s\n註冊 Token（邀請碼）：%(code)s",
+ };
+ 
+ function table(): Record<Key, string> {

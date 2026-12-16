@@ -13,6 +13,7 @@ A self-hosted, Telegram-like messenger with chat, voice and video (including gro
 - **Server-wide retention cap**: no message stays on the server longer than this (set at install time, 7 days by default).
 - **Channels**: rooms where only moderators and admins post; everyone else reads and reacts.
 - **Private rooms**: joining takes a password or a request an admin approves.
+- **Invite-only sign-up**: nobody can register without a code; server admins create, copy and revoke codes in the web client (Settings → Account).
 - **Minimal metadata**: the server records no IP addresses or device names and keeps no logs by default. Pushes carry only an event ID, never content or sender. Android push runs through your own server (its ntfy, with or without the ntfy app), never Google.
 - **Emergency PIN**: unlocking the app with it instead of the PIN signs out and erases the device at once, for when someone forces you to unlock it (Android, iOS).
 - **Strict mode**: the login session and keys live in memory only, and the device signs itself out when the app or page is closed.
@@ -38,7 +39,7 @@ FreeChat keeps none of this longer than needed: messages, and with them who sent
 
 | Layer | Component | Modified |
 |---|---|---|
-| Server | Tuwunel (a Matrix homeserver written in Rust) | ✅ auto-delete, burn after reading, private rooms, metadata minimization, retention cap |
+| Server | Tuwunel (a Matrix homeserver written in Rust) | ✅ auto-delete, burn after reading, private rooms, invites, metadata minimization, retention cap |
 | Calls | LiveKit + lk-jwt-service + Element Call | used as released |
 | Web | Element Web | ✅ UI for the above; messages kept in memory only; strict mode |
 | Android | Element X Android | ✅ UI for the above; screenshot blocking; messages not kept across processes; strict mode |

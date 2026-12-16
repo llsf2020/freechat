@@ -189,7 +189,9 @@ You also find an **admin room** in your chat list ("chat.example.com Admin Room"
 
 ## Step 8. Invite people
 
-Do **not** give anyone your registration token: it never runs out. Give each person an **invite code** instead. In the server terminal (log in again as in Step 5 if you closed it), type:
+Do **not** give anyone your registration token: it never runs out. Give each person an **invite code** instead. The easiest way is in the web client, signed in with your own (first) account: **Settings → Account → Invite people to register → Create invite code**, then **Copy invitation** and send it to them.
+
+You can also do it in the server terminal. There (log in again as in Step 5 if you closed it), type:
 
 ```bash
 freechat invite

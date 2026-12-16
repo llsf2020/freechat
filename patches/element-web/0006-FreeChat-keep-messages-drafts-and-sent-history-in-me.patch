@@ -1,7 +1,7 @@
-From 29f1e22d13ff09148f75612968fb2fd3d21ee546 Mon Sep 17 00:00:00 2001
+From 2e33e1f8f17b5dde091cd4014a7c7f79cc96c5a7 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 06/15] FreeChat: keep messages, drafts and sent history in
+Subject: [PATCH 06/16] FreeChat: keep messages, drafts and sent history in
  memory only
 
 The sync store is a MemoryStore; the legacy IndexedDB sync store and stored
@@ -28,7 +28,7 @@ drafts are deleted at startup. Desktop no longer builds a Seshat search index.
  create mode 100644 apps/web/src/freechat/localPrivacy.ts
 
 diff --git a/apps/web/src/DraftCleaner.ts b/apps/web/src/DraftCleaner.ts
-index 6adae6b8f4..bdf14a9f26 100644
+index 6adae6b..bdf14a9 100644
 --- a/apps/web/src/DraftCleaner.ts
 +++ b/apps/web/src/DraftCleaner.ts
 @@ -11,6 +11,7 @@ import { logger } from "matrix-js-sdk/src/logger";
@@ -61,7 +61,7 @@ index 6adae6b8f4..bdf14a9f26 100644
      }
  }
 diff --git a/apps/web/src/Lifecycle.ts b/apps/web/src/Lifecycle.ts
-index 529e0491fb..b143619317 100644
+index 529e049..b143619 100644
 --- a/apps/web/src/Lifecycle.ts
 +++ b/apps/web/src/Lifecycle.ts
 @@ -70,6 +70,7 @@ import { clearUploadedMediaCache } from "./utils/UploadedMediaCache";
@@ -82,7 +82,7 @@ index 529e0491fb..b143619317 100644
      const cli = createMatrixClient({
          // we'll never make any requests, so can pass a bogus HS URL
 diff --git a/apps/web/src/SendHistoryManager.ts b/apps/web/src/SendHistoryManager.ts
-index 149dbe42d2..dc6a32a8a5 100644
+index 149dbe4..dc6a32a 100644
 --- a/apps/web/src/SendHistoryManager.ts
 +++ b/apps/web/src/SendHistoryManager.ts
 @@ -12,6 +12,7 @@ import { logger } from "matrix-js-sdk/src/logger";
@@ -112,7 +112,7 @@ index 149dbe42d2..dc6a32a8a5 100644
  
      public getItem(offset: number): IHistoryItem {
 diff --git a/apps/web/src/components/structures/MatrixChat.test.tsx b/apps/web/src/components/structures/MatrixChat.test.tsx
-index c3d65fb95e..2dbaf42dbc 100644
+index c3d65fb..2dbaf42 100644
 --- a/apps/web/src/components/structures/MatrixChat.test.tsx
 +++ b/apps/web/src/components/structures/MatrixChat.test.tsx
 @@ -81,6 +81,7 @@ import UserSettingsDialog from "../../components/views/dialogs/UserSettingsDialo
@@ -178,7 +178,7 @@ index c3d65fb95e..2dbaf42dbc 100644
          });
  
 diff --git a/apps/web/src/components/structures/MessagePanel.tsx b/apps/web/src/components/structures/MessagePanel.tsx
-index 6bb828e383..9ba28114f5 100644
+index 6bb828e..9ba2811 100644
 --- a/apps/web/src/components/structures/MessagePanel.tsx
 +++ b/apps/web/src/components/structures/MessagePanel.tsx
 @@ -39,6 +39,7 @@ import { haveRendererForEvent } from "../../events/EventTileFactory";
@@ -199,7 +199,7 @@ index 6bb828e383..9ba28114f5 100644
              logger.error(err);
              return null;
 diff --git a/apps/web/src/components/views/rooms/EditMessageComposer.tsx b/apps/web/src/components/views/rooms/EditMessageComposer.tsx
-index a98654d4e8..858ed02568 100644
+index a98654d..858ed02 100644
 --- a/apps/web/src/components/views/rooms/EditMessageComposer.tsx
 +++ b/apps/web/src/components/views/rooms/EditMessageComposer.tsx
 @@ -46,6 +46,7 @@ import type DocumentOffset from "../../../editor/offset";
@@ -257,7 +257,7 @@ index a98654d4e8..858ed02568 100644
  
      private isContentModified(newContent: RoomMessageEventContent): boolean {
 diff --git a/apps/web/src/components/views/rooms/MessageComposer.test.tsx b/apps/web/src/components/views/rooms/MessageComposer.test.tsx
-index b203b52d35..eba4337609 100644
+index b203b52..eba4337 100644
 --- a/apps/web/src/components/views/rooms/MessageComposer.test.tsx
 +++ b/apps/web/src/components/views/rooms/MessageComposer.test.tsx
 @@ -42,6 +42,7 @@ import { TimelineRenderingType, type RoomContextType } from "../../../contexts/R
@@ -285,7 +285,7 @@ index b203b52d35..eba4337609 100644
              isRichText: true,
          });
 diff --git a/apps/web/src/components/views/rooms/MessageComposer.tsx b/apps/web/src/components/views/rooms/MessageComposer.tsx
-index 44fe239ea5..b493b94871 100644
+index 44fe239..b493b94 100644
 --- a/apps/web/src/components/views/rooms/MessageComposer.tsx
 +++ b/apps/web/src/components/views/rooms/MessageComposer.tsx
 @@ -64,6 +64,7 @@ import { MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer
@@ -324,7 +324,7 @@ index 44fe239ea5..b493b94871 100644
  
      private get voiceRecording(): VoiceMessageRecording | undefined {
 diff --git a/apps/web/src/components/views/rooms/SendMessageComposer.test.tsx b/apps/web/src/components/views/rooms/SendMessageComposer.test.tsx
-index 4f2859379c..4f9eb0330a 100644
+index 4f28593..4f9eb03 100644
 --- a/apps/web/src/components/views/rooms/SendMessageComposer.test.tsx
 +++ b/apps/web/src/components/views/rooms/SendMessageComposer.test.tsx
 @@ -33,6 +33,7 @@ import { MessageComposerUrlPreviewViewModel } from "../../../viewmodels/composer
@@ -400,7 +400,7 @@ index 4f2859379c..4f9eb0330a 100644
                  parts: [{ type: "plain", text: "This is a message" }],
                  replyEventId: mockEvent.getId(),
 diff --git a/apps/web/src/components/views/rooms/SendMessageComposer.tsx b/apps/web/src/components/views/rooms/SendMessageComposer.tsx
-index ebd5bcdec8..fed8fb9bd8 100644
+index ebd5bcd..fed8fb9 100644
 --- a/apps/web/src/components/views/rooms/SendMessageComposer.tsx
 +++ b/apps/web/src/components/views/rooms/SendMessageComposer.tsx
 @@ -69,6 +69,7 @@ import { type RoomUploadViewModel, useRoomUploadViewModel } from "../../../viewm
@@ -439,7 +439,7 @@ index ebd5bcdec8..fed8fb9bd8 100644
              this.clearStoredEditorState();
          }
 diff --git a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
-index 848d9ab6ff..da2beff50a 100644
+index 848d9ab..da2beff 100644
 --- a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 +++ b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 @@ -23,7 +23,6 @@ import SettingsStore from "../../../../../settings/SettingsStore";
@@ -476,7 +476,7 @@ index 848d9ab6ff..da2beff50a 100644
                  {/* FreeChat */}
                  <SettingsSection heading={ft("burn_section")}>
 diff --git a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
-index 0cc7638b95..1c5d7197a9 100644
+index 0cc7638..1c5d719 100644
 --- a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 +++ b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 @@ -117,56 +117,7 @@ exports[`<SecurityUserSettingsTab /> > renders security section 1`] = `
@@ -539,7 +539,7 @@ index 0cc7638b95..1c5d7197a9 100644
          class="mx_SettingsSection"
 diff --git a/apps/web/src/freechat/localPrivacy.test.ts b/apps/web/src/freechat/localPrivacy.test.ts
 new file mode 100644
-index 0000000000..f856e2b681
+index 0000000..f856e2b
 --- /dev/null
 +++ b/apps/web/src/freechat/localPrivacy.test.ts
 @@ -0,0 +1,43 @@
@@ -588,7 +588,7 @@ index 0000000000..f856e2b681
 +});
 diff --git a/apps/web/src/freechat/localPrivacy.ts b/apps/web/src/freechat/localPrivacy.ts
 new file mode 100644
-index 0000000000..d86093a801
+index 0000000..d86093a
 --- /dev/null
 +++ b/apps/web/src/freechat/localPrivacy.ts
 @@ -0,0 +1,67 @@
@@ -660,7 +660,7 @@ index 0000000000..d86093a801
 +    }
 +}
 diff --git a/apps/web/src/utils/createMatrixClient.ts b/apps/web/src/utils/createMatrixClient.ts
-index c5bb567b1e..074daed7ad 100644
+index c5bb567..074daed 100644
 --- a/apps/web/src/utils/createMatrixClient.ts
 +++ b/apps/web/src/utils/createMatrixClient.ts
 @@ -11,7 +11,6 @@ import {
@@ -699,7 +699,7 @@ index c5bb567b1e..074daed7ad 100644
      }
  
 diff --git a/apps/web/src/vector/platform/ElectronPlatform.tsx b/apps/web/src/vector/platform/ElectronPlatform.tsx
-index 01a50f015f..542911cb21 100644
+index 01a50f0..542911c 100644
 --- a/apps/web/src/vector/platform/ElectronPlatform.tsx
 +++ b/apps/web/src/vector/platform/ElectronPlatform.tsx
 @@ -40,7 +40,6 @@ import { UPDATE_EVENT } from "../../stores/AsyncStore";

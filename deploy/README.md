@@ -33,7 +33,7 @@ The installer asks for your domain, an email address and the **message retention
 - configures the firewall (ufw / firewalld)
 - starts all services
 
-When it finishes, it shows the **registration token**. **The first account to register becomes the server admin.** The registration token never expires, so keep it for yourself: give everyone else an **invite code** (`freechat invite`), which by default creates one account within 7 days.
+When it finishes, it shows the **registration token**. **The first account to register becomes the server admin.** The registration token never expires, so keep it for yourself: give everyone else an **invite code** (in the web client under Settings → Account → Invite people to register, or with `freechat invite`), which by default creates one account within 7 days.
 
 To skip the questions, pass everything at once:
 
@@ -110,6 +110,8 @@ The database goes into a LUKS-encrypted volume (8 GB by default; write `--encryp
 **Running the installer again** regenerates the configuration and keeps the data and secrets. Use it to repair the configuration or change the domain.
 
 ## Managing the server from the app
+
+Invite codes have their own page in the web client, shown to server admins only: **Settings → Account → Invite people to register**. "Copy invitation" copies the sign-up address together with the code.
 
 The first account is the server admin and is in the **admin room** ("your-domain Admin Room"), where the server answers commands sent as messages, from any FreeChat app or the web. Useful ones:
 

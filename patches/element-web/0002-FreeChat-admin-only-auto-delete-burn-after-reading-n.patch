@@ -1,7 +1,7 @@
-From bf5a860f3337ad2f4edce8dee10369a775677e86 Mon Sep 17 00:00:00 2001
+From 9081a5afed224594573ed9d1a6bc0bff1c620d35 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 02/15] FreeChat: admin-only auto-delete, burn after reading,
+Subject: [PATCH 02/16] FreeChat: admin-only auto-delete, burn after reading,
  no deleted placeholders
 
 - Room auto-delete can only be changed by room admins (power level 100 or
@@ -25,7 +25,7 @@ Subject: [PATCH 02/15] FreeChat: admin-only auto-delete, burn after reading,
  create mode 100644 apps/web/src/freechat/ReadBurnSettings.tsx
 
 diff --git a/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
-index 47fdc70fb7..bc62f05dfe 100644
+index 47fdc70..bc62f05 100644
 --- a/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
 +++ b/apps/web/src/components/views/settings/tabs/room/SecurityRoomSettingsTab.tsx
 @@ -44,6 +44,7 @@ import { shouldForceDisableEncryption } from "../../../../../utils/crypto/should
@@ -45,7 +45,7 @@ index 47fdc70fb7..bc62f05dfe 100644
                  </Form.Root>
              </SettingsTab>
 diff --git a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
-index 4abeb64824..848d9ab6ff 100644
+index 4abeb64..848d9ab 100644
 --- a/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 +++ b/apps/web/src/components/views/settings/tabs/user/SecurityUserSettingsTab.tsx
 @@ -34,6 +34,8 @@ import { SettingsSubsection, SettingsSubsectionText } from "../../shared/Setting
@@ -69,7 +69,7 @@ index 4abeb64824..848d9ab6ff 100644
              </SettingsTab>
          );
 diff --git a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
-index 35e5b2cf6e..0cc7638b95 100644
+index 35e5b2c..0cc7638 100644
 --- a/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 +++ b/apps/web/src/components/views/settings/tabs/user/__snapshots__/SecurityUserSettingsTab.test.tsx.snap
 @@ -247,6 +247,168 @@ exports[`<SecurityUserSettingsTab /> > renders security section 1`] = `
@@ -242,7 +242,7 @@ index 35e5b2cf6e..0cc7638b95 100644
          class="mx_SettingsSection"
        >
 diff --git a/apps/web/src/freechat/DisappearingMessagesSettings.tsx b/apps/web/src/freechat/DisappearingMessagesSettings.tsx
-index 4491f37386..0b2a4c3fb2 100644
+index 4491f37..0b2a4c3 100644
 --- a/apps/web/src/freechat/DisappearingMessagesSettings.tsx
 +++ b/apps/web/src/freechat/DisappearingMessagesSettings.tsx
 @@ -19,7 +19,7 @@ import Modal from "../Modal";
@@ -277,7 +277,7 @@ index 4491f37386..0b2a4c3fb2 100644
                  value={String(pending ?? ttl)}
 diff --git a/apps/web/src/freechat/ReadBurnSettings.tsx b/apps/web/src/freechat/ReadBurnSettings.tsx
 new file mode 100644
-index 0000000000..4a94ee0bd6
+index 0000000..4a94ee0
 --- /dev/null
 +++ b/apps/web/src/freechat/ReadBurnSettings.tsx
 @@ -0,0 +1,140 @@
@@ -422,7 +422,7 @@ index 0000000000..4a94ee0bd6
 +    );
 +}
 diff --git a/apps/web/src/freechat/disappearing.test.ts b/apps/web/src/freechat/disappearing.test.ts
-index d6b77d775f..17655e5a06 100644
+index d6b77d7..17655e5 100644
 --- a/apps/web/src/freechat/disappearing.test.ts
 +++ b/apps/web/src/freechat/disappearing.test.ts
 @@ -12,7 +12,16 @@ Please see LICENSE files in the repository root for full details.
@@ -484,7 +484,7 @@ index d6b77d775f..17655e5a06 100644
 +    });
 +});
 diff --git a/apps/web/src/freechat/disappearing.ts b/apps/web/src/freechat/disappearing.ts
-index f2d924bedc..ad9e82420f 100644
+index f2d924b..ad9e824 100644
 --- a/apps/web/src/freechat/disappearing.ts
 +++ b/apps/web/src/freechat/disappearing.ts
 @@ -13,7 +13,7 @@ Please see LICENSE files in the repository root for full details.
@@ -538,7 +538,7 @@ index f2d924bedc..ad9e82420f 100644
  export function isExpiredRedaction(ev: MatrixEvent): boolean {
      if (!ev.isRedacted()) return false;
 diff --git a/apps/web/src/freechat/i18n.ts b/apps/web/src/freechat/i18n.ts
-index dc4eabf929..64d003ec83 100644
+index dc4eabf..64d003e 100644
 --- a/apps/web/src/freechat/i18n.ts
 +++ b/apps/web/src/freechat/i18n.ts
 @@ -32,6 +32,14 @@ const en = {
@@ -585,7 +585,7 @@ index dc4eabf929..64d003ec83 100644
  
  function table(): Record<Key, string> {
 diff --git a/apps/web/src/shouldHideEvent.ts b/apps/web/src/shouldHideEvent.ts
-index c892ed835c..63d919102a 100644
+index c892ed8..63d9191 100644
 --- a/apps/web/src/shouldHideEvent.ts
 +++ b/apps/web/src/shouldHideEvent.ts
 @@ -12,7 +12,6 @@ import { KnownMembership } from "matrix-js-sdk/src/types";

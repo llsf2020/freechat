@@ -1,7 +1,7 @@
 From a2e02ae788dfc4eb1ecb3b2d51efd7450eb2322c Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 00:00:00 +0000
-Subject: [PATCH 17/17] FreeChat: dependency security updates
+Subject: [PATCH 17/18] FreeChat: dependency security updates
 
 serde_json 1.0.157 (RUSTSEC-2026-0649, -0650, -0659), curve25519-dalek 5.1.0 (RUSTSEC-2026-0620) and
 lettre 0.11.26 (RUSTSEC-2026-0665 to -0669).

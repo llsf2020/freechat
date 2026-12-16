@@ -1,7 +1,7 @@
 From 6485375b1654c582654d42cf3bc12011ad641203 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Thu, 22 Oct 2026 00:00:00 +0000
-Subject: [PATCH 03/17] FreeChat: admin-only room TTL and personal
+Subject: [PATCH 03/18] FreeChat: admin-only room TTL and personal
  burn-after-read
 
 - Only power level 100 (or v12 creators) may set com.freechat.disappearing;
