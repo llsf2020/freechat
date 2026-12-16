@@ -1,4 +1,4 @@
-From b399a11ee425ca4b739685a62d1ae6583ea5c587 Mon Sep 17 00:00:00 2001
+From 7929cf6230a661124ef258cf3ed3c7ac901966d4 Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 00:00:00 +0000
 Subject: [PATCH 16/16] FreeChat: server admins invite people to register from
@@ -117,7 +117,7 @@ index 0000000..5d0e471
 +});
 diff --git a/apps/web/src/freechat/InviteSettings.tsx b/apps/web/src/freechat/InviteSettings.tsx
 new file mode 100644
-index 0000000..c763bc4
+index 0000000..ae5f63a
 --- /dev/null
 +++ b/apps/web/src/freechat/InviteSettings.tsx
 @@ -0,0 +1,145 @@
@@ -134,6 +134,7 @@ index 0000000..c763bc4
 +
 +import React, { type JSX, useCallback, useContext, useEffect, useState } from "react";
 +import { logger } from "matrix-js-sdk/src/logger";
++import { copyPlainTextToClipboard } from "@element-hq/element-web-shared-utils";
 +
 +import MatrixClientContext from "../contexts/MatrixClientContext";
 +import Modal from "../Modal";
@@ -141,7 +142,6 @@ index 0000000..c763bc4
 +import AccessibleButton from "../components/views/elements/AccessibleButton";
 +import Field from "../components/views/elements/Field";
 +import { SettingsSection } from "../components/views/settings/shared/SettingsSection";
-+import { copyPlaintext } from "../utils/strings";
 +import { type RegistrationInvite, createInvite, listInvites, revokeInvite } from "./api";
 +import { ft } from "./i18n";
 +
@@ -203,7 +203,7 @@ index 0000000..c763bc4
 +    };
 +
 +    const copy = async (code: string): Promise<void> => {
-+        if (await copyPlaintext(inviteMessage(code))) setCopied(code);
++        if (await copyPlainTextToClipboard(inviteMessage(code))) setCopied(code);
 +    };
 +
 +    return (
