@@ -1,0 +1,24 @@
+// Gradle init script for CI: looks in Google's copy of Maven Central first. Maven Central and the Gradle Plugin
+// Portal, which redirects to it, refuse GitHub's shared addresses for hours at a time (429 Too Many Requests).
+// Element X Android does the same in its own settings.gradle.kts; matrix-rust-components-kotlin does not.
+def mirror = 'https://maven-central.storage-download.googleapis.com/maven2/'
+
+beforeSettings { settings ->
+    settings.pluginManagement.repositories {
+        maven { url = uri(mirror) }
+        gradlePluginPortal()
+        google()
+    }
+    settings.dependencyResolutionManagement.repositories {
+        maven { url = uri(mirror) }
+    }
+}
+
+allprojects {
+    buildscript.repositories { maven { url = uri(mirror) } }
+    // buildSrc declares its repositories in the project. The main build must not get any there: projects with
+    // repositories of their own ignore those of settings.gradle.
+    if (gradle.parent != null) {
+        repositories { maven { url = uri(mirror) } }
+    }
+}
