@@ -1,4 +1,4 @@
-From acd11ac3224c408fe4def12083c074a4155777dd Mon Sep 17 00:00:00 2001
+From 3a7fc9dc02439b07b21e5c45a47a7eb941828d4b Mon Sep 17 00:00:00 2001
 From: sjcsf <346224915+llsf2020@users.noreply.github.com>
 Date: Wed, 16 Dec 2026 00:00:00 +0000
 Subject: [PATCH 16/16] FreeChat: server admins invite people to register from
@@ -8,11 +8,11 @@ Settings > Account shows admins a section to create, copy and revoke registratio
 decides who is an admin; everybody else sees nothing.
 ---
  .../tabs/user/AccountUserSettingsTab.tsx      |   2 +
- apps/web/src/freechat/InviteSettings.test.tsx |  71 +++++++++
+ apps/web/src/freechat/InviteSettings.test.tsx |  73 +++++++++
  apps/web/src/freechat/InviteSettings.tsx      | 145 ++++++++++++++++++
  apps/web/src/freechat/api.ts                  |  45 ++++++
  apps/web/src/freechat/i18n.ts                 |  43 ++++++
- 5 files changed, 306 insertions(+)
+ 5 files changed, 308 insertions(+)
  create mode 100644 apps/web/src/freechat/InviteSettings.test.tsx
  create mode 100644 apps/web/src/freechat/InviteSettings.tsx
 
@@ -38,16 +38,18 @@ index 3c5f40f..d420164 100644
                  onPasswordChanged={onPasswordChanged}
 diff --git a/apps/web/src/freechat/InviteSettings.test.tsx b/apps/web/src/freechat/InviteSettings.test.tsx
 new file mode 100644
-index 0000000..fddeb3f
+index 0000000..eb89d5f
 --- /dev/null
 +++ b/apps/web/src/freechat/InviteSettings.test.tsx
-@@ -0,0 +1,71 @@
+@@ -0,0 +1,73 @@
 +/*
 +Copyright 2026 FreeChat contributors
 +
 +SPDX-License-Identifier: AGPL-3.0-only OR GPL-3.0-only
 +Please see LICENSE files in the repository root for full details.
 +*/
++
++// @vitest-environment happy-dom
 +
 +import React from "react";
 +import { afterEach, describe, expect, it, vi } from "vitest";
@@ -59,7 +61,7 @@ index 0000000..fddeb3f
 +
 +const INVITE = { token: "abcDEF123", uses: 0, max_uses: 1, expires_at: 1800000000000 };
 +
-+function renderWith(authedRequest: ReturnType<typeof vi.fn>): ReturnType<typeof render> {
++function renderWith(authedRequest: (...args: any[]) => Promise<unknown>): ReturnType<typeof render> {
 +    const client = { http: { authedRequest } } as unknown as MatrixClient;
 +    return render(
 +        <MatrixClientContext.Provider value={client}>
@@ -80,7 +82,7 @@ index 0000000..fddeb3f
 +
 +    it("issues an invite for one account and seven days by default", async () => {
 +        let invites: (typeof INVITE)[] = [];
-+        const request = vi.fn(async (method: string) => {
++        const request = vi.fn(async (method: string, ..._rest: unknown[]): Promise<unknown> => {
 +            if (method === "POST") {
 +                invites = [INVITE];
 +                return INVITE;
@@ -97,7 +99,7 @@ index 0000000..fddeb3f
 +
 +    it("revokes an invite", async () => {
 +        let invites = [INVITE];
-+        const request = vi.fn(async (method: string) => {
++        const request = vi.fn(async (method: string, ..._rest: unknown[]): Promise<unknown> => {
 +            if (method === "DELETE") invites = [];
 +            return { invites };
 +        });
